@@ -5,7 +5,9 @@ import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 
+import java.util.List;
+
 public interface CommandHandler {
     AsyncResult handle(Context context, Command command);
-    Middleware<Context> getMiddleware();
+    List<Middleware<Context>> getMiddleware();
 }

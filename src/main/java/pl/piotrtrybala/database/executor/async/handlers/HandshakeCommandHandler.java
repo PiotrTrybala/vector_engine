@@ -8,6 +8,8 @@ import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.StubMiddleware;
 
+import java.util.List;
+
 public class HandshakeCommandHandler implements CommandHandler{
 
     @Override
@@ -16,7 +18,7 @@ public class HandshakeCommandHandler implements CommandHandler{
     }
 
     @Override
-    public Middleware<Context> getMiddleware() {
-        return new StubMiddleware();
+    public List<Middleware<Context>> getMiddleware() {
+        return List.of(new StubMiddleware());
     }
 }

@@ -11,6 +11,7 @@ import pl.piotrtrybala.database.executor.enums.ExecutorError;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AsyncExecutor implements Executor<AsyncResult, Payload> {
@@ -44,9 +45,11 @@ public class AsyncExecutor implements Executor<AsyncResult, Payload> {
             return new Error(ExecutorError.UNSUPPORTED_COMMAND_TYPE);
         }
 
-        Middleware<Context> middleware = handler.getMiddleware();
-        if (!middleware.allow(payload.getContext())) {
-            return middleware.reason()::toCharArray;
+        List<Middleware<Context>> middlewares = handler.getMiddleware();
+        for (Middleware<Context> middleware : middlewares) {
+            if (!middleware.allow(payload.getContext())) {
+                return middleware.reason()::toCharArray;
+            }
         }
 
         return handler.handle(payload.getContext(), payload.getCommand());

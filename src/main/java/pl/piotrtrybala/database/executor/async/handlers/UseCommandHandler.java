@@ -44,7 +44,10 @@ public class UseCommandHandler implements CommandHandler {
     }
 
     @Override
-    public Middleware<Context> getMiddleware() {
-        return new PermissionMiddleware(List.of(Permission.COLLECTION_USE));
+    public List<Middleware<Context>> getMiddleware() {
+        return List.of(
+                new AuthMiddleware(),
+                new PermissionMiddleware(List.of(Permission.COLLECTION_USE))
+        );
     }
 }

@@ -48,9 +48,9 @@ public class InsertCommandHandler implements CommandHandler{
         }
 
         int id = -1;
-
+        float[] vector = null;
         try {
-            float[] vector = embedder.create(insertCommand.getData());
+            vector = embedder.create(insertCommand.getData());
             LOGGER.info("creating new embedding vector");
             id = MetadataStorage.getInstance().getEmbeddingRepository().insert(
                     new Embedding(
@@ -65,7 +65,7 @@ public class InsertCommandHandler implements CommandHandler{
             LOGGER.error("Could not insert embedding into collection: {}", e.getMessage());
             return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;
         }
-        return new InsertResult(id);
+        return new InsertResult(id, vector);
     }
 
     @Override

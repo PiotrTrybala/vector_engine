@@ -27,7 +27,7 @@ public class EntrypointConfig {
 
     }
 
-    public static final int DEFAULT_EMBEDDING_SIZE = 768;
+    public static final int DEFAULT_EMBEDDING_SIZE = 4; // dev config
     public static final int DEFAULT_MAX_WRITE_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_MAX_INDEX_ELEMENT_COUNT = 10000;
     public static final String DEFAULT_EMBEDDINGS_INDEX_PATH = "./emb.data";

@@ -11,9 +11,8 @@ import pl.piotrtrybala.database.security.AuthenticationManager;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.StubMiddleware;
 import pl.piotrtrybala.database.security.session.Session;
-import pl.piotrtrybala.database.storage.types.User;
 
-import java.util.Optional;
+import java.util.List;
 
 public class AuthCommandHandler implements CommandHandler {
 
@@ -34,7 +33,7 @@ public class AuthCommandHandler implements CommandHandler {
     }
 
     @Override
-    public Middleware<Context> getMiddleware() {
-        return new StubMiddleware();
+    public List<Middleware<Context>> getMiddleware() {
+        return List.of(new StubMiddleware());
     }
 }

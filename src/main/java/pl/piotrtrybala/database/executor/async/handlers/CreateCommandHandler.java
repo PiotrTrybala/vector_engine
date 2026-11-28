@@ -39,7 +39,10 @@ public class CreateCommandHandler implements CommandHandler{
     }
 
     @Override
-    public Middleware<Context> getMiddleware() {
-        return new PermissionMiddleware(List.of(Permission.COLLECTION_CREATE));
+    public List<Middleware<Context>> getMiddleware() {
+        return List.of(
+                new AuthMiddleware(),
+                new PermissionMiddleware(List.of(Permission.COLLECTION_CREATE))
+        );
     }
 }
