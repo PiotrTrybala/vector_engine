@@ -1,5 +1,7 @@
 package pl.piotrtrybala.database.storage.impl;
 
+import pl.piotrtrybala.database.security.IPermissions;
+import pl.piotrtrybala.database.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.security.permissions.Permissions;
 import pl.piotrtrybala.database.storage.ConnectionManager;
 import pl.piotrtrybala.database.storage.RepositoryException;
@@ -27,9 +29,9 @@ public class GroupRepositoryImpl implements GroupRepository {
 
                 String name = result.getString("name");
                 String rawPerms = result.getString("perms");
-                Permissions permissions = new Permissions();
+                IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
-                    permissions = (Permissions) permissions.parse(rawPerms);
+                    permissions = permissions.parse(rawPerms);
                 } catch(Exception e) {
                     throw new RepositoryException("failed to parse permissions: " + e.getMessage());
                 }
@@ -55,9 +57,9 @@ public class GroupRepositoryImpl implements GroupRepository {
 
                 int id = result.getInt("id");
                 String rawPerms = result.getString("perms");
-                Permissions permissions = new Permissions();
+                IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
-                    permissions = (Permissions) permissions.parse(rawPerms);
+                    permissions = permissions.parse(rawPerms);
                 } catch(Exception e) {
                     throw new RepositoryException("failed to parse permissions: " + e.getMessage());
                 }
@@ -82,9 +84,9 @@ public class GroupRepositoryImpl implements GroupRepository {
                     int id = result.getInt("id");
                     String name = result.getString("name");
                     String rawPerms = result.getString("perms");
-                    Permissions permissions = new Permissions();
+                    IPermissions<String, String> permissions = new GroupedPermissions();
                     try {
-                        permissions = (Permissions) permissions.parse(rawPerms);
+                        permissions = permissions.parse(rawPerms);
                     } catch(Exception e) {
                         throw new RepositoryException("failed to parse permissions: " + e.getMessage());
                     }

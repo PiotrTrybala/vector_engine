@@ -130,7 +130,7 @@ public class PermissionTree {
             return true;
         }
         for (String permission : permissions) {
-            if (!this.hasAny(permission)) {
+            if (!this.has(permission)) {
                 return false;
             }
         }

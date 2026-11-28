@@ -2,6 +2,8 @@ package pl.piotrtrybala.database.storage.impl;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import pl.piotrtrybala.database.security.IPermissions;
+import pl.piotrtrybala.database.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.security.permissions.Permissions;
 import pl.piotrtrybala.database.storage.ConnectionManager;
 import pl.piotrtrybala.database.storage.RepositoryException;
@@ -28,8 +30,12 @@ public class UserRepositoryImpl implements UserRepository {
                 String password = result.getString("password");
                 boolean root = result.getBoolean("root");
                 String rawPerms = result.getString("perms");
-                Permissions permissions = new Permissions();
-                permissions = (Permissions) permissions.parse(rawPerms);
+                IPermissions<String, String> permissions = new GroupedPermissions();
+                try {
+                    permissions = permissions.parse(rawPerms);
+                } catch(Exception e) {
+                    throw new RepositoryException("failed to parse permissions: " + e.getMessage());
+                }
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 
@@ -53,8 +59,12 @@ public class UserRepositoryImpl implements UserRepository {
                 String password = result.getString("password");
                 boolean root = result.getBoolean("root");
                 String rawPerms = result.getString("perms");
-                Permissions permissions = new Permissions();
-                permissions = (Permissions) permissions.parse(rawPerms);
+                IPermissions<String, String> permissions = new GroupedPermissions();
+                try {
+                    permissions = permissions.parse(rawPerms);
+                } catch(Exception e) {
+                    throw new RepositoryException("failed to parse permissions: " + e.getMessage());
+                }
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 

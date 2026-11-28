@@ -1,5 +1,6 @@
 package pl.piotrtrybala.database.storage.types;
 
+import pl.piotrtrybala.database.security.IPermissions;
 import pl.piotrtrybala.database.security.permissions.Permissions;
 import pl.piotrtrybala.database.storage.MetadataUtils;
 import pl.piotrtrybala.database.storage.repositories.UserGroupRepository;
@@ -13,20 +14,18 @@ public class User {
     private int id = -1;
     private String username;
     private String password;
-    private boolean root;
-    private Permissions permissions;
-    private Timestamp createdAt;
-    private Timestamp updatedAt;
+    private final boolean root;
+    private IPermissions<String, String> permissions;
+    private final Timestamp createdAt;
+    private final Timestamp updatedAt;
 
     private Group group;
-    private UserRepository repo;
-    private UserGroupRepository uGroupRepo;
 
     private static final Random random = new Random();
     private static final String CHARSET = "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM1234567890";
     private static final int PASSWORD_LENGTH = 16;
 
-    public User(int id, String username, String password, boolean root, Permissions permissions, Timestamp createdAt, Timestamp updatedAt) {
+    public User(int id, String username, String password, boolean root, IPermissions<String, String> permissions, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.username = username;
         this.password = MetadataUtils.hashPassword(password); // SHA256
@@ -65,12 +64,8 @@ public class User {
         this.username = username;
     }
 
-    public Permissions getPermissions() {
+    public IPermissions<String, String> getPermissions() {
         return permissions;
-    }
-
-    public void setPermissions(Permissions permissions) {
-        this.permissions = permissions;
     }
 
     public int getId() {
@@ -109,13 +104,5 @@ public class User {
                 ", updatedAt=" + updatedAt +
                 ", group=" + group +
                 '}';
-    }
-
-    public void setRepo(UserRepository repo) {
-        this.repo = repo;
-    }
-
-    public void setuGroupRepo(UserGroupRepository uGroupRepo) {
-        this.uGroupRepo = uGroupRepo;
     }
 }

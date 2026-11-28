@@ -9,13 +9,17 @@ public class GroupedPermissions implements IPermissions<String, String> {
 
     private final PermissionTree tree;
 
-    private GroupedPermissions() {
+    public GroupedPermissions() {
         this.tree = new PermissionTree();
+    }
+
+    public GroupedPermissions(String permissions) {
+        this.tree = PermissionTree.parse(permissions);
     }
 
     @Override
     public IPermissions<String, String> parse(String permissions) throws PermissionsException {
-        return null;
+        return new GroupedPermissions(permissions);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package pl.piotrtrybala.database.storage.types;
 
+import pl.piotrtrybala.database.security.IPermissions;
+import pl.piotrtrybala.database.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.security.permissions.Permission;
 import pl.piotrtrybala.database.security.permissions.Permissions;
 
@@ -9,15 +11,15 @@ public class Group {
 
     private int id;
     private String name;
-    private Permissions permissions;
+    private IPermissions<String, String> permissions;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
     public Group() {
-        this.permissions = new Permissions();
+        this.permissions = new GroupedPermissions();
     }
 
-    public Group(int id, String name, Permissions permissions, Timestamp createdAt, Timestamp updatedAt) {
+    public Group(int id, String name, IPermissions<String, String> permissions, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.name = name;
         this.permissions = permissions;
@@ -26,11 +28,11 @@ public class Group {
     }
 
     public void addPermission(Permission permission) {
-        this.permissions.add(permission);
+        this.permissions.add(permission.getPermission());
     }
 
     public void removePermission(Permission permission) {
-        this.permissions.remove(permission);
+        this.permissions.remove(permission.getPermission());
     }
 
     @Override
@@ -52,12 +54,8 @@ public class Group {
         this.name = name;
     }
 
-    public Permissions getPermissions() {
+    public IPermissions<String, String> getPermissions() {
         return permissions;
-    }
-
-    public void setPermissions(Permissions permissions) {
-        this.permissions = permissions;
     }
 
     public int getId() {
