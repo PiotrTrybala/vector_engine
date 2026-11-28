@@ -7,7 +7,7 @@ import java.util.List;
 
 public class GroupedPermissions implements IPermissions<String, String> {
 
-    private PermissionTree tree;
+    private final PermissionTree tree;
 
     private GroupedPermissions() {
         this.tree = new PermissionTree();
@@ -20,32 +20,37 @@ public class GroupedPermissions implements IPermissions<String, String> {
 
     @Override
     public String save() throws PermissionsException {
-        return "";
+        return tree.toString();
     }
 
     @Override
     public void add(String perm) {
-
+        tree.add(perm);
     }
 
     @Override
     public void remove(String perm) {
-
+        tree.remove(perm);
     }
 
     @Override
     public boolean has(String perm) {
-        return false;
+        return tree.has(perm);
     }
 
     @Override
     public boolean hasAny(List<String> permissions) {
+        for (String permission : permissions) {
+            if (tree.has(permission)) {
+                return true;
+            }
+        }
         return false;
     }
 
     @Override
     public boolean hasAll(List<String> permissions) {
-        return false;
+        return tree.hasAll(permissions);
     }
 
     @Override

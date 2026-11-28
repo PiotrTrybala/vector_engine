@@ -1,9 +1,6 @@
 package pl.piotrtrybala.database.security.permissions;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class PermissionTree {
 
@@ -96,7 +93,7 @@ public class PermissionTree {
         return current != root && !current.allowed && current.children.isEmpty();
     }
 
-    public boolean hasAny(String permission) {
+    public boolean has(String permission) {
         if (permission == null || permission.isBlank()) {
             return false;
         }
@@ -155,5 +152,34 @@ public class PermissionTree {
             }
         }
         return parts;
+    }
+
+    private String serialize() {
+        List<String> permissions = new ArrayList<>();
+        this.collectAllowed(root, new ArrayList<>(), permissions);
+        return String.join(",", permissions);
+    }
+
+    private void collectAllowed(Node current, List<String> path, List<String> result) {
+        if (current != root) {
+            path.add(current.getSegment());
+        }
+
+        if (current.isAllowed() && !path.isEmpty()) {
+            result.add(String.join(".", path));
+        }
+
+        for (Node child : current.getChildren().values()) {
+            collectAllowed(child, path, result);
+        }
+
+        if (current != root) {
+            path.removeLast();
+        }
+    }
+
+    @Override
+    public String toString() {
+        return serialize();
     }
 }
