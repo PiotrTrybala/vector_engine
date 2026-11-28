@@ -37,20 +37,6 @@ public class ExecutorUtils {
         return new HashMap<>();
     }
 
-//    List<String> keys = selectCommand.getMetadata();
-//    List<HashMap<String, Object>> metadataList = new ArrayList<>();
-//                for (
-//    Embedding embedding : embeddings) {
-//        HashMap<String, Object> metadata = new HashMap<>();
-//        metadata.put("id", embedding.getId());
-//        HashMap<String, Object> embeddingMetadata = embedding.getMetadata();
-//        for (String key : keys) {
-//            metadata.put(key, embeddingMetadata.get(key));
-//        }
-//        metadataList.add(metadata);
-//    }
-//                return new SelectResult(metadataList, null);
-
     public static List<HashMap<String, Object>> selectMetadataFromEmbeddings(List<Embedding> embeddings, List<String> keys, boolean withId) throws ExecutorException {
         List<HashMap<String, Object>> metadataList = new ArrayList<>();
         for (Embedding embedding : embeddings) {
@@ -70,7 +56,7 @@ public class ExecutorUtils {
         for (Embedding embedding : embeddings) {
             HashMap<String, Object> embeddingText = new HashMap<>();
             embeddingText.put("id", embedding.getId());
-            embeddingText.put("text", embedding.getContent());
+            embeddingText.put("text", new String(embedding.getContent()));
             embeddingsText.add(embeddingText);
         }
         return embeddingsText;

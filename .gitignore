@@ -37,3 +37,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+emb.data
+metadata.db
+metadata.db-shm
+metadata.db-wal
