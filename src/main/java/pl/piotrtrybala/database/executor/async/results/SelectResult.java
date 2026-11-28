@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 import pl.piotrtrybala.database.storage.types.Embedding;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -27,8 +28,15 @@ public class SelectResult implements AsyncResult {
         }
 
         if (embeddings != null) {
-            String output = GSON.toJson(embeddings);
-            return output.toCharArray();
+            List<HashMap<String, Object>> response = new ArrayList<>();
+            for (Embedding embedding : embeddings) {
+                HashMap<String, Object> emb = new HashMap<>();
+                emb.put("id", embedding.getId());
+                emb.put("text", new String(embedding.getContent()));
+                response.add(emb);
+            }
+
+            return GSON.toJson(response).toCharArray();
         }
 
 
