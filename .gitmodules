@@ -1,3 +1,6 @@
 [submodule "cli"]
 	path = cli
 	url = https://github.com/PiotrTrybala/vector-engine-cli
+[submodule "java-sdk"]
+	path = java-sdk
+	url = https://github.com/PiotrTrybala/vector-engine-java-sdk
