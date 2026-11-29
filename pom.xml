@@ -10,6 +10,8 @@
     <packaging>pom</packaging>
     <modules>
         <module>server</module>
+        <module>sdk</module>
+        <module>cli</module>
     </modules>
 
     <properties>
