@@ -1,0 +1,7 @@
+package pl.piotrtrybala.database.command;
+
+import pl.piotrtrybala.database.command.enums.CommandType;
+
+public interface Command {
+    CommandType getQueryType();
+}
