@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.security;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.EntrypointConfig;
+import pl.piotrtrybala.database.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.security.session.Session;
 import pl.piotrtrybala.database.security.session.impl.SessionManagerImpl;
 import pl.piotrtrybala.database.storage.MetadataUtils;
@@ -32,6 +33,22 @@ public class AuthenticationManager {
             throw new IllegalStateException("AuthenticationManager is already initialized");
         }
         instance = new AuthenticationManager();
+
+        // add root user if it does not exist
+        try {
+            Optional<User> user = instance.userRepository.findByUsername("root");
+            if (user.isEmpty()) {
+                User rootUser = new User(
+                        "root",
+                        config.rootPassword(),
+                        true,
+                        new GroupedPermissions("*")
+                );
+                instance.userRepository.insert(rootUser);
+            }
+        } catch(RepositoryException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static synchronized AuthenticationManager getInstance() {

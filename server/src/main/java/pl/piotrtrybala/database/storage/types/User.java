@@ -13,8 +13,8 @@ public class User {
     private String password;
     private final boolean root;
     private IPermissions<String, String> permissions;
-    private final Timestamp createdAt;
-    private final Timestamp updatedAt;
+    private Timestamp createdAt;
+    private Timestamp updatedAt;
 
     private Group group;
 
@@ -31,6 +31,13 @@ public class User {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.group = null;
+    }
+
+    public User(String username, String password, boolean root, IPermissions<String, String> permissions) {
+        this.username = username;
+        this.password = MetadataUtils.hashPassword(password);
+        this.root = root;
+        this.permissions = permissions;
     }
 
     public void assignGroup(Group group) {

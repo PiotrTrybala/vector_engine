@@ -15,7 +15,7 @@ public class MetadataStorage {
     private final CollectionRepository collectionRepository;
     private final EmbeddingRepository embeddingRepository;
 
-    private MetadataStorage(Connection connection) {
+    private MetadataStorage() {
         this.collectionRepository = new CollectionRepositoryImpl();
         this.embeddingRepository = new EmbeddingRepositoryImpl();
     }
@@ -24,12 +24,7 @@ public class MetadataStorage {
         if (instance != null) {
             throw new IllegalStateException("MetadataStorage is already initialized");
         }
-        try {
-            instance = new MetadataStorage(ConnectionManager.getConnection());
-
-        } catch (SQLException e) {
-            throw new RuntimeException("could not connect to metadata: " + e.getMessage());
-        }
+        instance = new MetadataStorage();
     }
 
     public static synchronized MetadataStorage getInstance() {

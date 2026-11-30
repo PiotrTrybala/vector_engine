@@ -37,8 +37,8 @@ public class Entrypoint {
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
 
         AuthenticationManager.initialize(config.getAuthConfig());
-        EmbeddingManager.initialize(config.getEmbedderConfig());
         MetadataStorage.initialize();
+        EmbeddingManager.initialize(config.getEmbedderConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
     }
