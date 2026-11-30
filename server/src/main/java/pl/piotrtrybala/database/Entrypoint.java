@@ -55,7 +55,7 @@ public class Entrypoint {
 
             try (Connection connection = ConnectionManager.getConnection()) {
                 MetadataSchemaLoader loader = new MetadataSchemaLoader();
-                loader.loadIfNeeded(connection);
+                loader.load();
             } catch(SQLException | IOException e) {
                 throw new RuntimeException(e);
             }

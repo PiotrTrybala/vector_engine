@@ -17,18 +17,19 @@ public class MetadataSchemaLoader {
     public MetadataSchemaLoader() {
     }
 
-    public void loadIfNeeded(Connection connection) throws SQLException, IOException {
+    public void load() throws SQLException, IOException {
         LOGGER.info("loading new schema...");
-        loadIfNeeded(connection, DEFAULT_SCHEMA_RESOURCE);
+        loadIfNeeded(DEFAULT_SCHEMA_RESOURCE);
     }
 
-    public void loadIfNeeded(Connection connection, String resourcePath) throws SQLException, IOException {
-        if (isLoaded(connection)) {
+    public void loadIfNeeded(String resourcePath) throws SQLException, IOException {
+        if (isLoaded()) {
             return;
         }
         LOGGER.info("no schema found, loading...");
         String sql = readResource(resourcePath);
-        executeScript(connection, sql);
+        LOGGER.info("loaded schema");
+        executeScript(sql);
     }
 
     private String readResource(String resourcePath) throws IOException {
@@ -40,7 +41,7 @@ public class MetadataSchemaLoader {
         }
     }
 
-    public boolean isLoaded(Connection connection) throws SQLException {
+    public boolean isLoaded() throws SQLException {
         String checkSql = """
                 SELECT COUNT(*)
                 FROM sqlite_master
@@ -48,40 +49,42 @@ public class MetadataSchemaLoader {
                   AND name NOT LIKE 'sqlite_%'
                 """;
 
-        try (PreparedStatement stmt = connection.prepareStatement(checkSql);
+        try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(checkSql);
              ResultSet rs = stmt.executeQuery()) {
             return rs.next() && rs.getInt(1) > 0;
         }
     }
 
-    private void executeScript(Connection connection, String sql) throws SQLException {
-        boolean autoCommit = connection.getAutoCommit();
-        try {
-            connection.setAutoCommit(false);
-
-            // Split on semicolons for multi-statement SQL files (ignores blank/comment-only chunks)
-            for (String rawStatement : sql.split(";")) {
-                String statement = stripLeadingComments(rawStatement).trim();
-                if (statement.isEmpty()) {
-                    continue;
-                }
-                try (Statement stmt = connection.createStatement()) {
-                    stmt.execute(statement);
-                }
-            }
-
-            connection.commit();
-        } catch (SQLException e) {
+    private void executeScript(String sql) throws SQLException {
+        try (Connection connection = ConnectionManager.getConnection()) {
+            boolean autoCommit = connection.getAutoCommit();
             try {
-                connection.rollback();
-            } catch (SQLException rollbackEx) {
-                e.addSuppressed(rollbackEx);
+                connection.setAutoCommit(false);
+
+                for (String rawStatement : sql.split(";")) {
+                    String statement = stripLeadingComments(rawStatement).trim();
+                    if (statement.isEmpty()) {
+                        continue;
+                    }
+                    try (Statement stmt = connection.createStatement()) {
+                        stmt.execute(statement);
+                    }
+                }
+                connection.commit();
+            } catch (SQLException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+                throw e;
+            } finally {
+                try {
+                    if (!connection.isClosed()) {
+                        connection.setAutoCommit(autoCommit);
+                    }
+                } catch (SQLException ignored) {}
             }
-            throw e;
-        } finally {
-            try {
-                connection.setAutoCommit(autoCommit);
-            } catch (SQLException ignored) {}
         }
     }
 
