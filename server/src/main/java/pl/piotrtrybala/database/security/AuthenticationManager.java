@@ -34,7 +34,6 @@ public class AuthenticationManager {
         }
         instance = new AuthenticationManager();
 
-        // add root user if it does not exist
         try {
             Optional<User> user = instance.userRepository.findByUsername("root");
             if (user.isEmpty()) {
@@ -46,9 +45,10 @@ public class AuthenticationManager {
                 );
                 instance.userRepository.insert(rootUser);
             }
-        } catch(RepositoryException e) {
+        } catch (RepositoryException e) {
             throw new RuntimeException(e);
         }
+
     }
 
     public static synchronized AuthenticationManager getInstance() {

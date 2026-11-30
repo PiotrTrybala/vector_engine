@@ -28,8 +28,9 @@ public class MetadataSchemaLoader {
         }
         LOGGER.info("no schema found, loading...");
         String sql = readResource(resourcePath);
-        LOGGER.info("loaded schema");
+        LOGGER.info("loading schema...");
         executeScript(sql);
+        LOGGER.info("loaded schema");
     }
 
     private String readResource(String resourcePath) throws IOException {
@@ -61,17 +62,13 @@ public class MetadataSchemaLoader {
             try {
                 connection.setAutoCommit(false);
 
-                for (String rawStatement : sql.split(";")) {
-                    String statement = stripLeadingComments(rawStatement).trim();
-                    if (statement.isEmpty()) {
-                        continue;
-                    }
-                    try (Statement stmt = connection.createStatement()) {
-                        stmt.execute(statement);
-                    }
+                try (Statement stmt = connection.createStatement()) {
+                    stmt.execute(sql);
                 }
+
                 connection.commit();
             } catch (SQLException e) {
+                LOGGER.error("failed to load schema: {}", e.getMessage());
                 try {
                     connection.rollback();
                 } catch (SQLException rollbackEx) {
@@ -87,16 +84,4 @@ public class MetadataSchemaLoader {
             }
         }
     }
-
-    private String stripLeadingComments(String chunk) {
-        StringBuilder sb = new StringBuilder();
-        for (String line : chunk.split("\\R")) {
-            String trimmedLine = line.trim();
-            if (!trimmedLine.startsWith("--")) {
-                sb.append(line).append('\n');
-            }
-        }
-        return sb.toString();
-    }
-
 }

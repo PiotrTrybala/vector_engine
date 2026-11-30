@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.storage.impl;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.security.IPermissions;
+import pl.piotrtrybala.database.security.PermissionsException;
 import pl.piotrtrybala.database.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.storage.ConnectionManager;
 import pl.piotrtrybala.database.storage.RepositoryException;
@@ -41,7 +42,7 @@ public class UserRepositoryImpl implements UserRepository {
                 return Optional.of(new User(id, username, password, root, permissions, createdAt, updatedAt));
             }
         } catch (SQLException e) {
-            throw new RepositoryException("failed to retrieve user by id: " + id);
+            return Optional.empty();
         } catch (Exception e) {
             throw new RepositoryException("failed to parse perms: " + e.getMessage());
         }
@@ -53,7 +54,7 @@ public class UserRepositoryImpl implements UserRepository {
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, username);
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("could not found user: " + username);
+                if (!result.next()) return Optional.empty();
                 int id = result.getInt("id");
                 String password = result.getString("password");
                 boolean root = result.getBoolean("root");
@@ -69,10 +70,8 @@ public class UserRepositoryImpl implements UserRepository {
 
                 return Optional.of(new User(id, username, password, root, permissions, createdAt, updatedAt));
             }
-        } catch (SQLException e) {
-            throw new RepositoryException("failed to retrieve user by username: " + username);
-        } catch (Exception e) {
-            throw new RepositoryException("failed to parse perms: " + e.getMessage());
+        } catch (PermissionsException | SQLException e) {
+            return Optional.empty();
         }
     }
 

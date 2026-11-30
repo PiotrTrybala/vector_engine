@@ -53,8 +53,8 @@ public class Entrypoint {
             instance.config = config;
             instance.engine = new AsyncEngineImpl(config.getEngineConfig());
 
-            try (Connection connection = ConnectionManager.getConnection()) {
-                MetadataSchemaLoader loader = new MetadataSchemaLoader();
+            MetadataSchemaLoader loader = new MetadataSchemaLoader();
+            try {
                 loader.load();
             } catch(SQLException | IOException e) {
                 throw new RuntimeException(e);
