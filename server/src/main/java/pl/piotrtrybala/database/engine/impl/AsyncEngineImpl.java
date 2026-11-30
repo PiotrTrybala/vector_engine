@@ -105,6 +105,10 @@ public class AsyncEngineImpl implements Engine {
         context.attachKey(key);
 
         SocketChannel channel = context.getChannel();
+        if (channel == null) {
+            return;
+        }
+
         ByteBuffer buffer = ByteBuffer.allocate(config.maxQueryBufferSize());
 
         try {
