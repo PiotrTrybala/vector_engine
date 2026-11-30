@@ -18,6 +18,7 @@ import pl.piotrtrybala.database.executor.async.Payload;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.StandardCharsets;
@@ -59,6 +60,7 @@ public class AsyncEngineImpl implements Engine {
 
             serverChannel.bind(new InetSocketAddress(config.port()));
             serverChannel.configureBlocking(false);
+            serverChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
             serverChannel.register(selector, SelectionKey.OP_ACCEPT);
 
             while (true) {

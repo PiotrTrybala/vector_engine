@@ -22,10 +22,10 @@ public class User {
     private static final String CHARSET = "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM1234567890";
     private static final int PASSWORD_LENGTH = 16;
 
-    public User(int id, String username, String password, boolean root, IPermissions<String, String> permissions, Timestamp createdAt, Timestamp updatedAt) {
+    public User(int id, String username, String passwordHash, boolean root, IPermissions<String, String> permissions, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.username = username;
-        this.password = MetadataUtils.hashPassword(password); // SHA256
+        this.password = passwordHash;
         this.root = root;
         this.permissions = permissions;
         this.createdAt = createdAt;
@@ -35,7 +35,7 @@ public class User {
 
     public User(String username, String password, boolean root, IPermissions<String, String> permissions) {
         this.username = username;
-        this.password = MetadataUtils.hashPassword(password);
+        this.password = MetadataUtils.hashPassword(password); // sha256
         this.root = root;
         this.permissions = permissions;
     }
