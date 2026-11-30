@@ -1,5 +1,8 @@
 package pl.piotrtrybala.database.storage;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -7,12 +10,15 @@ import java.sql.*;
 
 public class MetadataSchemaLoader {
 
+    private static final Logger LOGGER = LogManager.getLogger(MetadataSchemaLoader.class.getName());
+
     private static final String DEFAULT_SCHEMA_RESOURCE = "/metadata.sql";
 
     public MetadataSchemaLoader() {
     }
 
     public void loadIfNeeded(Connection connection) throws SQLException, IOException {
+        LOGGER.info("loading new schema...");
         loadIfNeeded(connection, DEFAULT_SCHEMA_RESOURCE);
     }
 
@@ -20,7 +26,7 @@ public class MetadataSchemaLoader {
         if (isLoaded(connection)) {
             return;
         }
-
+        LOGGER.info("no schema found, loading...");
         String sql = readResource(resourcePath);
         executeScript(connection, sql);
     }

@@ -137,8 +137,8 @@ public class AsyncEngineImpl implements Engine {
                     } finally {
                         try {
                             if (key.isValid()) {
-                                key.selector().wakeup();
                                 this.enableRead(key);
+                                key.selector().wakeup();
                             }
                         } catch(Exception ignored) {
                             LOGGER.error("exception: {}", ignored.getMessage());
@@ -167,6 +167,7 @@ public class AsyncEngineImpl implements Engine {
             synchronized (key) {
                 if (key.isValid()) {
                     key.interestOps(key.interestOps() | SelectionKey.OP_READ);
+                    key.selector().wakeup();
                 }
             }
         } catch (CancelledKeyException ignored) {
