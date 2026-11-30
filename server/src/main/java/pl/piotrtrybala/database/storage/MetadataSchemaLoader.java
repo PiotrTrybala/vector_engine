@@ -1,0 +1,93 @@
+package pl.piotrtrybala.database.storage;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.sql.*;
+
+public class MetadataSchemaLoader {
+
+    private static final String DEFAULT_SCHEMA_RESOURCE = "/metadata.sql";
+
+    public MetadataSchemaLoader() {
+    }
+
+    public void loadIfNeeded(Connection connection) throws SQLException, IOException {
+        loadIfNeeded(connection, DEFAULT_SCHEMA_RESOURCE);
+    }
+
+    public void loadIfNeeded(Connection connection, String resourcePath) throws SQLException, IOException {
+        if (isLoaded(connection)) {
+            return;
+        }
+
+        String sql = readResource(resourcePath);
+        executeScript(connection, sql);
+    }
+
+    private String readResource(String resourcePath) throws IOException {
+        try (InputStream in = MetadataSchemaLoader.class.getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                throw new IOException("Schema resource not found on classpath: " + resourcePath);
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    public boolean isLoaded(Connection connection) throws SQLException {
+        String checkSql = """
+                SELECT COUNT(*)
+                FROM sqlite_master
+                WHERE type = 'table'
+                  AND name NOT LIKE 'sqlite_%'
+                """;
+
+        try (PreparedStatement stmt = connection.prepareStatement(checkSql);
+             ResultSet rs = stmt.executeQuery()) {
+            return rs.next() && rs.getInt(1) > 0;
+        }
+    }
+
+    private void executeScript(Connection connection, String sql) throws SQLException {
+        boolean autoCommit = connection.getAutoCommit();
+        try {
+            connection.setAutoCommit(false);
+
+            // Split on semicolons for multi-statement SQL files (ignores blank/comment-only chunks)
+            for (String rawStatement : sql.split(";")) {
+                String statement = stripLeadingComments(rawStatement).trim();
+                if (statement.isEmpty()) {
+                    continue;
+                }
+                try (Statement stmt = connection.createStatement()) {
+                    stmt.execute(statement);
+                }
+            }
+
+            connection.commit();
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackEx) {
+                e.addSuppressed(rollbackEx);
+            }
+            throw e;
+        } finally {
+            try {
+                connection.setAutoCommit(autoCommit);
+            } catch (SQLException ignored) {}
+        }
+    }
+
+    private String stripLeadingComments(String chunk) {
+        StringBuilder sb = new StringBuilder();
+        for (String line : chunk.split("\\R")) {
+            String trimmedLine = line.trim();
+            if (!trimmedLine.startsWith("--")) {
+                sb.append(line).append('\n');
+            }
+        }
+        return sb.toString();
+    }
+
+}
