@@ -1,14 +1,27 @@
 package pl.piotrtrybala.database.executor.async.results;
 
 
+import com.google.gson.Gson;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
+
+import java.util.HashMap;
 
 
 public class AuthResult implements AsyncResult {
 
+    private static final Gson GSON = new Gson();
+
+    private final String sessionToken;
+
+    public AuthResult(String sessionToken) {
+        this.sessionToken = sessionToken;
+    }
+
     @Override
-    public char[] getResult() {
-        return "OK".toCharArray();
+    public Object getResult() {
+        HashMap<String, Object> result = new HashMap<>();
+        result.put("sessionToken", sessionToken);
+        return GSON.toJson(result).toCharArray();
     }
 
 //    private static final Logger LOGGER = LogManager.getLogger(AuthResult.class.getName());

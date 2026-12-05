@@ -1,0 +1,16 @@
+package pl.piotrtrybala.database.executor.async.results;
+
+public enum Error {
+    UNAUTHORIZED("you are not authorized to perform this action"),
+    INVALID_COMMAND("you provided invalid command syntax"),;
+
+    private final String message;
+
+    Error(String message) {
+        this.message = message;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+}

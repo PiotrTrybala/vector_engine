@@ -25,11 +25,11 @@ public class AuthCommandHandler implements CommandHandler {
         try {
             Session session = AuthenticationManager.getInstance().auth(authCommand.getUsername(), authCommand.getPassword());
             context.setSession(session);
-        } catch(Exception e) {
+            return new AuthResult(session.getSessionToken());
+        } catch (Exception e) {
             LOGGER.error("failed to authenticate user: {}", e.getMessage());
             return "Failed to authenticate user"::toCharArray;
         }
-        return new AuthResult();
     }
 
     @Override
