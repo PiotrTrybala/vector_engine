@@ -11,6 +11,11 @@ public class CommandClassifier {
         return tokens.size() == 1 && Keyword.match(tokens.getFirst(), Keyword.HANDSHAKE);
     }
 
+    public static boolean isQueryCommand(String command) throws CommandException {
+        List<String> tokens = CommandUtils.preprocess(command);
+        return tokens.size() == 2 && Keyword.match(tokens.getFirst(), Keyword.QUERY);
+    }
+
     public static boolean isAuthQuery(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return tokens.size() == 3 && Keyword.match(tokens.getFirst(), Keyword.AUTH);

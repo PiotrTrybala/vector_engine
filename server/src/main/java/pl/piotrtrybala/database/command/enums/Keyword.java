@@ -17,6 +17,7 @@ public enum Keyword {
     UPDATE("UPDATE"),
     EMBEDDING("EMBEDDING"),
     SELECT("SELECT"),
+    QUERY("QUERY"),
     WHERE("WHERE"),
     AS("AS"),
     OR("OR"),

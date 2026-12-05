@@ -9,5 +9,6 @@ public enum CommandType {
     USE_COLLECTION,
     UPDATE,
     SHOW,
-    PASSWORD
+    PASSWORD,
+    QUERY
 }
