@@ -9,10 +9,14 @@ import java.util.HashMap;
 public class ResultBuilder {
 
     private Status status;
-    private Object data;
     private Error error;
+    private HashMap<String, Object> data;
 
     private ResultBuilder() {
+    }
+
+    public static ResultBuilder newBuilder() {
+        return new ResultBuilder();
     }
 
     public ResultBuilder status(Status status) {
@@ -20,8 +24,8 @@ public class ResultBuilder {
         return this;
     }
 
-    public ResultBuilder data(AsyncResult data) {
-        this.data = data.getResult();
+    public ResultBuilder data(HashMap<String, Object> data) {
+        this.data = data;
         return this;
     }
 
@@ -30,18 +34,16 @@ public class ResultBuilder {
         return this;
     }
 
-    public String build() throws Exception {
+    public String build() {
         Gson gson = new Gson();
         HashMap<String, Object> result = new HashMap<>();
-        if (status == null) {
-            throw new Exception("status is null");
-        }
-        result.put("status", status.getStatus());
 
+        if (status != null) {
+            result.put("status", status.getStatus());
+        }
         if (error != null) {
             result.put("error", error.getMessage());
         }
-
         if (data != null) {
             result.put("data", data);
         }

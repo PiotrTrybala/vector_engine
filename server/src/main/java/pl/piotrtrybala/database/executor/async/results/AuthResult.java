@@ -5,23 +5,28 @@ import com.google.gson.Gson;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 
 import java.util.HashMap;
+import java.util.Map;
 
 
-public class AuthResult implements AsyncResult {
+public class AuthResult extends BaseResult implements AsyncResult {
 
-    private static final Gson GSON = new Gson();
+    private String sessionToken;
 
-    private final String sessionToken;
+    public AuthResult() {}
 
-    public AuthResult(String sessionToken) {
+    public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
 
-    @Override
-    public Object getResult() {
-        HashMap<String, Object> result = new HashMap<>();
-        result.put("sessionToken", sessionToken);
-        return GSON.toJson(result).toCharArray();
+    public char[] getResult() {
+        return ResultBuilder.newBuilder()
+                .status(status)
+                .error(error)
+                .data(new HashMap<>(Map.of(
+                        "sessionToken", this.sessionToken
+                )))
+                .build()
+                .toCharArray();
     }
 
 //    private static final Logger LOGGER = LogManager.getLogger(AuthResult.class.getName());
