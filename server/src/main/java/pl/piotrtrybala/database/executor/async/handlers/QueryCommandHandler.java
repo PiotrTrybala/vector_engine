@@ -22,6 +22,11 @@ public class QueryCommandHandler implements CommandHandler{
     }
 
     @Override
+    public void after(Context context) {
+
+    }
+
+    @Override
     public List<Middleware<Context>> getMiddleware() {
         return List.of(new AuthMiddleware());
     }

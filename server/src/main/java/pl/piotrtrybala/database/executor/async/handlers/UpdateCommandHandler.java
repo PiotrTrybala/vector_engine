@@ -7,6 +7,7 @@ import pl.piotrtrybala.database.command.enums.UpdateEntityType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.UpdateCommand;
 import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 import pl.piotrtrybala.database.executor.async.results.UpdateResult;
@@ -31,7 +32,12 @@ public class UpdateCommandHandler implements CommandHandler {
 
         UpdateCommand updateCommand = (UpdateCommand) command;
 
-        Collection currentCollection = ExecutorUtils.selectCollection(context, updateCommand.getCollectionName());
+        Collection currentCollection = null;
+        try {
+            currentCollection = ExecutorUtils.selectCollection(context, updateCommand.getCollectionName());
+        } catch (ExecutorException e) {
+            throw new RuntimeException(e);
+        }
 
         if (currentCollection == null) {
             return ("Could not find this collection: " + updateCommand.getCollectionName())::toCharArray;
@@ -98,6 +104,11 @@ public class UpdateCommandHandler implements CommandHandler {
         }
 
         return new UpdateResult();
+    }
+
+    @Override
+    public void after(Context context) {
+
     }
 
     @Override

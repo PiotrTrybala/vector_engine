@@ -8,6 +8,7 @@ import pl.piotrtrybala.database.embeddings.embedder.Embedder;
 import pl.piotrtrybala.database.embeddings.embedder.EmbedderException;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 import pl.piotrtrybala.database.executor.async.results.InsertResult;
@@ -38,7 +39,12 @@ public class InsertCommandHandler implements CommandHandler{
             return ("This datatype is not supported: " + insertCommand.getType().toString())::toCharArray;
         }
 
-        Collection currentCollection = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
+        Collection currentCollection = null;
+        try {
+            currentCollection = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
+        } catch (ExecutorException e) {
+            throw new RuntimeException(e);
+        }
 
         if (currentCollection == null) {
             LOGGER.error("Could not find collection: {}", insertCommand.getCollectionName());
@@ -64,6 +70,11 @@ public class InsertCommandHandler implements CommandHandler{
             return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;
         }
         return new InsertResult(id, vector);
+    }
+
+    @Override
+    public void after(Context context) {
+
     }
 
     @Override

@@ -9,5 +9,6 @@ import java.util.List;
 
 public interface CommandHandler {
     AsyncResult handle(Context context, Command command);
+    void after(Context context);
     List<Middleware<Context>> getMiddleware();
 }

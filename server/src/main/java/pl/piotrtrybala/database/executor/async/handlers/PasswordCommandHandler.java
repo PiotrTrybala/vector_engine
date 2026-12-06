@@ -39,6 +39,11 @@ public class PasswordCommandHandler implements CommandHandler{
     }
 
     @Override
+    public void after(Context context) {
+
+    }
+
+    @Override
     public List<Middleware<Context>> getMiddleware() {
         return List.of(new AuthMiddleware(), new PermissionMiddleware(List.of(Permission.USER_EDIT)));
     }

@@ -9,6 +9,7 @@ import pl.piotrtrybala.database.command.types.SelectCommand;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingIndex;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
 import pl.piotrtrybala.database.executor.async.AsyncResult;
 import pl.piotrtrybala.database.executor.async.results.SelectResult;
@@ -39,7 +40,12 @@ public class SelectCommandHandler implements CommandHandler{
         int limit = selectCommand.getLimit();
         int offset = selectCommand.getOffset();
 
-        Collection currentCollection = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
+        Collection currentCollection = null;
+        try {
+            currentCollection = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
+        } catch (ExecutorException e) {
+            throw new RuntimeException(e);
+        }
 
         if (currentCollection == null) {
             return ("Could not find this collection: " + selectCommand.getCollectionName())::toCharArray;
@@ -64,11 +70,16 @@ public class SelectCommandHandler implements CommandHandler{
 
             if (selectType == SelectType.METADATA) {
                 List<String> keys = selectCommand.getMetadata();
-                List<HashMap<String, Object>> metadataList = ExecutorUtils.selectMetadataFromEmbeddings(
-                        embeddings,
-                        keys,
-                        true
-                );
+                List<HashMap<String, Object>> metadataList = null;
+                try {
+                    metadataList = ExecutorUtils.selectMetadataFromEmbeddings(
+                            embeddings,
+                            keys,
+                            true
+                    );
+                } catch (ExecutorException e) {
+                    throw new RuntimeException(e);
+                }
                 return new SelectResult(metadataList, null);
             } else {
                 List<HashMap<String, Object>> embeddingsText = ExecutorUtils.selectEmbeddingsText(embeddings);
@@ -99,6 +110,11 @@ public class SelectCommandHandler implements CommandHandler{
                 return "Operation is not supported yet"::toCharArray;
             }
         }
+    }
+
+    @Override
+    public void after(Context context) {
+
     }
 
     @Override
