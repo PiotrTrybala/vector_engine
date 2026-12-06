@@ -6,10 +6,10 @@ import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.handlers.*;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.enums.ExecutorError;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 
-import javax.management.Query;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

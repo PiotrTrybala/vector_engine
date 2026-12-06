@@ -1,6 +1,6 @@
 package pl.piotrtrybala.database.executor.async;
 
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.enums.ExecutorError;
 
 public class Error implements AsyncResult {

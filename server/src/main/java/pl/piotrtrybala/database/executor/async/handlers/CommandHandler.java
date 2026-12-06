@@ -2,7 +2,7 @@ package pl.piotrtrybala.database.executor.async.handlers;
 
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 
 import java.util.List;

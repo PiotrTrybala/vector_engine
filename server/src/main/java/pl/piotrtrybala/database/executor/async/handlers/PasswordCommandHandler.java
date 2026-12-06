@@ -5,8 +5,11 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.PasswordCommand;
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.executor.async.results.PasswordResult;
+import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.security.AuthenticationManager;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
@@ -22,6 +25,14 @@ public class PasswordCommandHandler implements CommandHandler{
 
     @Override
     public AsyncResult handle(Context context, Command command) {
+
+        if (!context.isQuery()) {
+            return ResultBuilder.newBuilder()
+                    .status(Status.NO_QUERY)
+                    .error(Error.QUERY)
+                    .build()::toCharArray;
+        }
+
         PasswordCommand passwordCommand = (PasswordCommand) command;
 
         try {

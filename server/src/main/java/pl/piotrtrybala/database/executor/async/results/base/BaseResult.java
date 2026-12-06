@@ -1,9 +1,14 @@
-package pl.piotrtrybala.database.executor.async.results;
+package pl.piotrtrybala.database.executor.async.results.base;
 
 public abstract class BaseResult {
 
     protected Status status;
     protected Error error;
+    protected Source source;
+
+    public BaseResult(Source source) {
+        this.source = source;
+    }
 
     public Status getStatus() {
         return status;
@@ -19,5 +24,13 @@ public abstract class BaseResult {
 
     public void setError(Error error) {
         this.error = error;
+    }
+
+    public boolean isQueryError() {
+        return error != null && source == Source.QUERY;
+    }
+
+    public boolean isHandshakeError() {
+        return error != null && source == Source.HANDSHAKE;
     }
 }

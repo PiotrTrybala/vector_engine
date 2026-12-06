@@ -1,10 +1,21 @@
 package pl.piotrtrybala.database.executor.async.results;
 
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Source;
 
-public class PasswordResult implements AsyncResult {
+public class PasswordResult extends BaseResult implements AsyncResult {
+
+    public PasswordResult() {
+        super(Source.QUERY);
+    }
+
     @Override
     public char[] getResult() {
-        return "OK".toCharArray();
+        return ResultBuilder.newBuilder()
+                .status(status)
+                .error(error)
+                .build()
+                .toCharArray();
     }
 }

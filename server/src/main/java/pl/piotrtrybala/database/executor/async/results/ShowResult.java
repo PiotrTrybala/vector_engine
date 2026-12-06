@@ -1,20 +1,30 @@
 package pl.piotrtrybala.database.executor.async.results;
 
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Source;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.storage.types.Collection;
 import pl.piotrtrybala.database.storage.types.Embedding;
 import pl.piotrtrybala.database.storage.types.User;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class ShowResult implements AsyncResult {
+public class ShowResult extends BaseResult implements AsyncResult {
 
     private Collection collection = null;
     private User user = null;
     private List<Collection> collections = null;
     private List<Embedding> embeddings = null;
 
+    public ShowResult() {
+        super(Source.QUERY);
+    }
+
     public ShowResult(Collection collection, User user, List<Collection> collections, List<Embedding> embeddings) {
+        super(Source.QUERY);
         this.collection = collection;
         this.user = user;
         this.collections = collections;
@@ -24,25 +34,49 @@ public class ShowResult implements AsyncResult {
     @Override
     public char[] getResult() {
         if (collection != null) {
-            return collection.getName().toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(Status.OK)
+                    .data(new HashMap<>(Map.of(
+                            "name", collection.getName()
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
         if (user != null) {
-            return user.getUsername().toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(Status.OK)
+                    .data(new HashMap<>(Map.of(
+                            "name", user.getUsername()
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
         if (collections != null) {
-            StringBuilder builder = new StringBuilder();
-            for (Collection collection : collections) {
-                builder.append(collection.getName()).append("\n");
-            }
-            return builder.toString().toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(Status.OK)
+                    .data(new HashMap<>(Map.of(
+                            "collections", collections.stream().map(Collection::getName).toList()
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
         if (embeddings != null) {
-            return ("Found " + embeddings.size() + " embeddings: \n").toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(Status.OK)
+                    .data(new HashMap<>(Map.of(
+                            "count", embeddings.size()
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
-        return "OK".toCharArray();
+        return ResultBuilder.newBuilder()
+                .status(status)
+                .error(error)
+                .build()
+                .toCharArray();
     }
 }

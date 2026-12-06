@@ -10,8 +10,11 @@ import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.executor.async.results.InsertResult;
+import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -29,6 +32,13 @@ public class InsertCommandHandler implements CommandHandler{
 
     @Override
     public AsyncResult handle(Context context, Command command) {
+
+        if (!context.isQuery()) {
+            return ResultBuilder.newBuilder()
+                    .status(Status.NO_QUERY)
+                    .error(Error.QUERY)
+                    .build()::toCharArray;
+        }
 
         InsertCommand insertCommand = (InsertCommand) command;
         LOGGER.info("inserting new embedding into {}", insertCommand.getCollectionName());

@@ -1,20 +1,24 @@
 package pl.piotrtrybala.database.executor.async.results;
 
 import com.google.gson.Gson;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Source;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.storage.types.Embedding;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class SelectResult implements AsyncResult {
+public class SelectResult extends BaseResult implements AsyncResult {
 
-    private static final Gson GSON = new Gson();
     private final List<HashMap<String, Object>> embeddingMetadata;
     private final List<Embedding> embeddings;
 
     public SelectResult(List<HashMap<String, Object>> embeddingMetadata, List<Embedding> embeddings) {
+        super(Source.QUERY);
         this.embeddingMetadata = embeddingMetadata;
         this.embeddings = embeddings;
     }
@@ -23,8 +27,14 @@ public class SelectResult implements AsyncResult {
     public char[] getResult() {
 
         if (embeddingMetadata != null) {
-            String output = GSON.toJson(embeddingMetadata);
-            return output.toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(status)
+                    .error(error)
+                    .data(new HashMap<>(Map.of(
+                            "embeddings", embeddingMetadata
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
         if (embeddings != null) {
@@ -35,12 +45,24 @@ public class SelectResult implements AsyncResult {
                 emb.put("text", new String(embedding.getContent()));
                 response.add(emb);
             }
-
-            return GSON.toJson(response).toCharArray();
+            return ResultBuilder.newBuilder()
+                    .status(status)
+                    .error(error)
+                    .data(new HashMap<>(Map.of(
+                            "embeddings", response
+                    )))
+                    .build()
+                    .toCharArray();
         }
 
 
 
-        return "OK".toCharArray();
+        return ResultBuilder.newBuilder()
+                .status(Status.OK)
+                .data(new HashMap<>(Map.of(
+                        "embeddings", List.of()
+                )))
+                .build()
+                .toCharArray();
     }
 }

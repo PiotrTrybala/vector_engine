@@ -5,11 +5,10 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.AuthCommand;
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.async.results.AuthResult;
-import pl.piotrtrybala.database.executor.async.results.Error;
-import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
-import pl.piotrtrybala.database.executor.async.results.Status;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.security.AuthenticationManager;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.StubMiddleware;
@@ -24,10 +23,10 @@ public class AuthCommandHandler implements CommandHandler {
     @Override
     public AsyncResult handle(Context context, Command command) {
         if (!context.isHandshake()) {
-            return ResultBuilder.newBuilder()
-                    .status(Status.NO_HANDSHAKE)
-                    .error(Error.HANDSHAKE)
-                    .build()::toCharArray;
+            AuthResult result = new AuthResult();
+            result.setStatus(Status.NO_HANDSHAKE);
+            result.setError(Error.HANDSHAKE);
+            return result;
         }
 
         AuthCommand authCommand = (AuthCommand) command;
@@ -41,10 +40,10 @@ public class AuthCommandHandler implements CommandHandler {
             return result;
         } catch (Exception e) {
             LOGGER.error("failed to authenticate user: {}", e.getMessage());
-            return ResultBuilder.newBuilder()
-                    .status(Status.UNAUTHORIZED)
-                    .error(Error.AUTHENTICATION)
-                    .build()::toCharArray;
+            AuthResult result = new AuthResult();
+            result.setStatus(Status.NO_HANDSHAKE);
+            result.setError(Error.HANDSHAKE);
+            return result;
         }
     }
 

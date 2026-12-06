@@ -1,10 +1,15 @@
 package pl.piotrtrybala.database.executor.async.results;
 
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Source;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 
-public class HandshakeResult implements AsyncResult {
+public class HandshakeResult extends BaseResult implements AsyncResult {
 
-    public HandshakeResult() {}
+    public HandshakeResult() {
+        super(Source.HANDSHAKE);
+    }
 
     @Override
     public char[] getResult() {

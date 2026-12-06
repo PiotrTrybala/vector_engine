@@ -1,15 +1,15 @@
 package pl.piotrtrybala.database.executor.async.results;
 
 import com.google.gson.Gson;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
-import pl.piotrtrybala.database.executor.enums.ExecutorError;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 
 import java.util.HashMap;
 
 public class ResultBuilder {
 
     private Status status;
-    private Error error;
+    private pl.piotrtrybala.database.executor.async.results.base.Error error;
     private HashMap<String, Object> data;
 
     private ResultBuilder() {

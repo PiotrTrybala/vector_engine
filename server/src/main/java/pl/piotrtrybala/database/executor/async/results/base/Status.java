@@ -1,10 +1,11 @@
-package pl.piotrtrybala.database.executor.async.results;
+package pl.piotrtrybala.database.executor.async.results.base;
 
 public enum Status {
     OK("ok"),
     UNAUTHORIZED("unauthorized"),
     UNKNOWN_COMMAND("unknown_command"),
-    NO_HANDSHAKE("no_handshake");
+    NO_HANDSHAKE("no_handshake"),
+    NO_QUERY("no_query");
 
     private final String status;
 

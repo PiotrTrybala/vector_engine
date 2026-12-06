@@ -4,8 +4,11 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.enums.UseTarget;
 import pl.piotrtrybala.database.command.types.ShowCommand;
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.executor.async.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.executor.async.results.ShowResult;
+import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -20,6 +23,13 @@ import java.util.List;
 public class ShowCommandHandler implements CommandHandler {
     @Override
     public AsyncResult handle(Context context, Command command) {
+
+        if (!context.isQuery()) {
+            return ResultBuilder.newBuilder()
+                    .status(Status.NO_QUERY)
+                    .error(Error.QUERY)
+                    .build()::toCharArray;
+        }
 
         ShowCommand showCommand = (ShowCommand) command;
 
