@@ -28,6 +28,9 @@ public class Context {
     private volatile Session session = null;
     private volatile Collection currentCollection = null;
 
+    private volatile boolean isHandshake = false;
+    private volatile boolean isQuery = false;
+
     public Context(SocketChannel channel) {
         this.channel = channel;
     }
@@ -62,6 +65,22 @@ public class Context {
 
     public void setCurrentCollection(Collection collection) {
         this.currentCollection = collection;
+    }
+
+    public boolean isHandshake() {
+        return isHandshake;
+    }
+
+    public void setHandshake(boolean handshake) {
+        isHandshake = handshake;
+    }
+
+    public boolean isQuery() {
+        return isQuery;
+    }
+
+    public void setQuery(boolean query) {
+        isQuery = query;
     }
 
     public void write(byte[] data) throws IOException {
