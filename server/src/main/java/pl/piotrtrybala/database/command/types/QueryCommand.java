@@ -8,16 +8,7 @@ import java.util.List;
 
 public class QueryCommand implements Command {
 
-    private final String sessionToken;
-
-    public QueryCommand(String command) {
-        List<String> tokens = CommandUtils.preprocess(command);
-        this.sessionToken = tokens.getLast().trim();
-    }
-
-    public String getSessionToken() {
-        return sessionToken;
-    }
+    public QueryCommand(String command) {}
 
     @Override
     public CommandType getQueryType() {

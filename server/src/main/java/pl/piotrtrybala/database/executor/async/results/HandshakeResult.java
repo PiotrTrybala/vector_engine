@@ -8,6 +8,9 @@ public class HandshakeResult implements AsyncResult {
 
     @Override
     public char[] getResult() {
-        return "OK".toCharArray();
+        return ResultBuilder.newBuilder()
+                .status(Status.OK)
+                .build()
+                .toCharArray();
     }
 }

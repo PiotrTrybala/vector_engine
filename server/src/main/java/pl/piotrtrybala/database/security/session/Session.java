@@ -36,6 +36,10 @@ public class Session {
         return sessionToken;
     }
 
+    public boolean match(String sessionToken) {
+        return this.sessionToken.equalsIgnoreCase(sessionToken);
+    }
+
     @Override
     public String toString() {
         return "Session{" +
