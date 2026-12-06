@@ -15,6 +15,7 @@ import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;
 import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.async.Payload;
+import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -126,6 +127,15 @@ public class AsyncEngineImpl implements Engine {
                     try {
                         for (Command command : commands) {
                             AsyncResult result = this.executor.execute(new Payload(context, command));
+                            BaseResult baseResult = (BaseResult) result;
+
+                            if (baseResult.isHandshakeError() || baseResult.isQueryError()) {
+                                char[] output = result.getResult();
+                                context.write(EmbeddingUtils.toBytes(output));
+                                context.flush();
+                                break;
+                            }
+
                             char[] output = result.getResult();
                             context.write(EmbeddingUtils.toBytes(output));
                             context.flush();
