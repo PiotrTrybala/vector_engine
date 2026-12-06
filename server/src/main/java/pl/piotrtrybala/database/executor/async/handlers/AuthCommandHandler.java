@@ -35,7 +35,6 @@ public class AuthCommandHandler implements CommandHandler {
         try {
             Session session = AuthenticationManager.getInstance().auth(authCommand.getUsername(), authCommand.getPassword());
             context.setSession(session);
-            context.setHandshake(false);
 
             AuthResult result = new AuthResult();
             result.setSessionToken(session.getSessionToken());
@@ -51,7 +50,7 @@ public class AuthCommandHandler implements CommandHandler {
 
     @Override
     public void after(Context context) {
-
+        context.setHandshake(false);
     }
 
     @Override

@@ -9,6 +9,7 @@ import pl.piotrtrybala.database.executor.async.handlers.*;
 import pl.piotrtrybala.database.executor.enums.ExecutorError;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 
+import javax.management.Query;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ public class AsyncExecutor implements Executor<AsyncResult, Payload> {
 
         this.handlers.put(CommandType.HANDSHAKE, new HandshakeCommandHandler());
         this.handlers.put(CommandType.AUTH, new AuthCommandHandler());
+        this.handlers.put(CommandType.QUERY, new QueryCommandHandler());
         this.handlers.put(CommandType.SHOW, new ShowCommandHandler());
         this.handlers.put(CommandType.USE_COLLECTION, new UseCommandHandler());
         this.handlers.put(CommandType.CREATE_COLLECTION, new CreateCommandHandler());
@@ -51,6 +53,9 @@ public class AsyncExecutor implements Executor<AsyncResult, Payload> {
             }
         }
 
-        return handler.handle(payload.getContext(), payload.getCommand());
+        AsyncResult result = handler.handle(payload.getContext(), payload.getCommand());
+        handler.after(payload.getContext());
+
+        return result;
     }
 }

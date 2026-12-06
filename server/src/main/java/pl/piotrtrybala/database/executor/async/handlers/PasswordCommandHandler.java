@@ -40,7 +40,7 @@ public class PasswordCommandHandler implements CommandHandler{
 
     @Override
     public void after(Context context) {
-
+        context.setQuery(false);
     }
 
     @Override

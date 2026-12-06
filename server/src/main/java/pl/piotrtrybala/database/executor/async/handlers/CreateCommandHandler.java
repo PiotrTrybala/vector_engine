@@ -40,7 +40,7 @@ public class CreateCommandHandler implements CommandHandler {
 
     @Override
     public void after(Context context) {
-
+        context.setQuery(false);
     }
 
     @Override
