@@ -13,6 +13,7 @@ public class HandshakeCommandHandler implements CommandHandler{
 
     @Override
     public AsyncResult handle(Context context, Command command) {
+        context.setHandshake(true);
         return new HandshakeResult();
     }
 

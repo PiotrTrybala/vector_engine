@@ -26,6 +26,10 @@ public abstract class BaseResult {
         this.error = error;
     }
 
+    public Source getSource() {
+        return source;
+    }
+
     public boolean isQueryError() {
         return error != null && source == Source.QUERY;
     }

@@ -9,7 +9,7 @@ import java.util.HashMap;
 public class ResultBuilder {
 
     private Status status;
-    private pl.piotrtrybala.database.executor.async.results.base.Error error;
+    private Error error;
     private HashMap<String, Object> data;
 
     private ResultBuilder() {

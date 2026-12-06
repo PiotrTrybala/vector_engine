@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.AuthCommand;
 import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.async.results.AuthResult;
 import pl.piotrtrybala.database.executor.async.results.base.Error;
@@ -36,14 +37,16 @@ public class AuthCommandHandler implements CommandHandler {
             context.setSession(session);
 
             AuthResult result = new AuthResult();
+            result.setUserId(session.getUser().getId());
+            result.setUsername(session.getUser().getUsername());
             result.setSessionToken(session.getSessionToken());
             return result;
         } catch (Exception e) {
             LOGGER.error("failed to authenticate user: {}", e.getMessage());
-            AuthResult result = new AuthResult();
-            result.setStatus(Status.NO_HANDSHAKE);
-            result.setError(Error.HANDSHAKE);
-            return result;
+            return ResultBuilder.newBuilder()
+                    .status(Status.NO_HANDSHAKE)
+                    .error(Error.HANDSHAKE)
+                    .build()::toCharArray;
         }
     }
 

@@ -11,6 +11,8 @@ import java.util.Map;
 
 public class AuthResult extends BaseResult implements AsyncResult {
 
+    private int userId;
+    private String username;
     private String sessionToken;
 
     public AuthResult() {
@@ -21,11 +23,21 @@ public class AuthResult extends BaseResult implements AsyncResult {
         this.sessionToken = sessionToken;
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
     public char[] getResult() {
         return ResultBuilder.newBuilder()
                 .status(status)
                 .error(error)
                 .data(new HashMap<>(Map.of(
+                        "userId", this.userId,
+                        "username", this.username,
                         "sessionToken", this.sessionToken
                 )))
                 .build()

@@ -6,6 +6,7 @@ import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
+import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.impl.CommandParserImpl;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.Context;
@@ -13,9 +14,11 @@ import pl.piotrtrybala.database.engine.Engine;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;
+import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.async.Payload;
 import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Source;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -129,7 +132,8 @@ public class AsyncEngineImpl implements Engine {
                             AsyncResult result = this.executor.execute(new Payload(context, command));
                             BaseResult baseResult = (BaseResult) result;
 
-                            if (baseResult.isHandshakeError() || baseResult.isQueryError()) {
+                            if ((baseResult.getSource() == Source.HANDSHAKE && baseResult.isHandshakeError())
+                                    || (baseResult.getSource() == Source.QUERY && baseResult.isQueryError())) {
                                 char[] output = result.getResult();
                                 context.write(EmbeddingUtils.toBytes(output));
                                 context.flush();
@@ -140,9 +144,9 @@ public class AsyncEngineImpl implements Engine {
                             context.write(EmbeddingUtils.toBytes(output));
                             context.flush();
                         }
-                    } catch(IOException e) {
+                    } catch (IOException e) {
                         LOGGER.error("could not write data to client: {}", e.getMessage());
-                    } catch(Exception e) {
+                    } catch (Exception e) {
                         LOGGER.error("failed to execute command: " + e.getMessage());
                         try {
                             context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
@@ -156,7 +160,7 @@ public class AsyncEngineImpl implements Engine {
                                 this.enableRead(key);
                                 key.selector().wakeup();
                             }
-                        } catch(Exception ignored) {
+                        } catch (Exception ignored) {
                             LOGGER.error("exception: {}", ignored.getMessage());
                         }
                     }
