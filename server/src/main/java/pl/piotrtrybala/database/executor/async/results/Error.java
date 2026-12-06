@@ -2,7 +2,9 @@ package pl.piotrtrybala.database.executor.async.results;
 
 public enum Error {
     UNAUTHORIZED("you are not authorized to perform this action"),
-    INVALID_COMMAND("you provided invalid command syntax"),;
+    INVALID_COMMAND("you provided invalid command syntax"),
+    AUTHENTICATION("failed to authenticate"),
+    HANDSHAKE("failed to handshake");
 
     private final String message;
 
