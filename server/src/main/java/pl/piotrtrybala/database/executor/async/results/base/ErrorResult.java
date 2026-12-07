@@ -1,6 +1,5 @@
 package pl.piotrtrybala.database.executor.async.results.base;
 
-import pl.piotrtrybala.database.executor.Result;
 import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 
 public class ErrorResult extends BaseResult implements AsyncResult {
