@@ -11,7 +11,7 @@ public class SessionUtils {
     public static String generateSessionToken() {
         StringBuilder token = new StringBuilder();
         for (int i = 0; i < SESSION_TOKEN_LENGTH; i++) {
-            token.append(CHARSET.charAt(random.nextInt(CHARSET.length()) - 1));
+            token.append(CHARSET.charAt(random.nextInt(CHARSET.length())));
         }
         return token.toString();
     }
