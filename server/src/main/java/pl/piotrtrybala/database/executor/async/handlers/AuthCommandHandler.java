@@ -24,10 +24,10 @@ public class AuthCommandHandler implements CommandHandler {
     @Override
     public AsyncResult handle(Context context, Command command) {
         if (!context.isHandshake()) {
-            AuthResult result = new AuthResult();
-            result.setStatus(Status.NO_HANDSHAKE);
-            result.setError(Error.HANDSHAKE);
-            return result;
+            return ResultBuilder.newBuilder()
+                    .status(Status.NO_HANDSHAKE)
+                    .error(Error.HANDSHAKE)
+                    .build()::toCharArray;
         }
 
         AuthCommand authCommand = (AuthCommand) command;
