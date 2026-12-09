@@ -36,7 +36,7 @@ public class AuthResult extends BaseResult implements AsyncResult {
                 .status(status)
                 .error(error)
                 .data(new HashMap<>(Map.of(
-                        "userId", this.userId,
+                        "userId", String.valueOf(this.userId),
                         "username", this.username,
                         "sessionToken", this.sessionToken
                 )))

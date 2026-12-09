@@ -5,11 +5,10 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.UseCommand;
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
-import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
-import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.executor.async.results.UseResult;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -45,12 +44,15 @@ public class UseCommandHandler implements CommandHandler {
             );
         } catch(RepositoryException e) {
             LOGGER.error("could not find collection: {}", e.getMessage());
-            return "Could not find collection"::toCharArray;
+
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         collection.ifPresent(context::setCurrentCollection);
 
-        return new UseResult();
+        UseResult result = new UseResult();
+        result.setStatus(Status.OK);
+        return result;
     }
 
     @Override

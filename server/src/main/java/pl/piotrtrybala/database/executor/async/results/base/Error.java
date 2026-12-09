@@ -5,7 +5,8 @@ public enum Error {
     INVALID_COMMAND("you provided invalid command syntax"),
     AUTHENTICATION("failed to authenticate"),
     HANDSHAKE("failed to handshake"),
-    QUERY("query should start with QUERY command");
+    QUERY("query should start with QUERY command"),
+    COLLECTION_NOT_FOUND("collection was not found");
 
     private final String message;
 

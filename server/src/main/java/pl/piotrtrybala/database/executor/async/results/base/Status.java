@@ -5,7 +5,8 @@ public enum Status {
     UNAUTHORIZED("unauthorized"),
     UNKNOWN_COMMAND("unknown_command"),
     NO_HANDSHAKE("no_handshake"),
-    NO_QUERY("no_query");
+    NO_QUERY("no_query"),
+    NOT_FOUND("not_found"),;
 
     private final String status;
 
