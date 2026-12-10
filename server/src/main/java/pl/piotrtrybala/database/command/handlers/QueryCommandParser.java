@@ -5,7 +5,7 @@ import pl.piotrtrybala.database.command.CommandClassifier;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.types.QueryCommand;
 
-public class QueryCommandHandler implements CommandParser{
+public class QueryCommandParser implements CommandParser{
     @Override
     public boolean canParse(String command) throws CommandException {
         return CommandClassifier.isQueryCommand(command);

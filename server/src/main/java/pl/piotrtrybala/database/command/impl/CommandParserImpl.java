@@ -22,7 +22,8 @@ public class CommandParserImpl implements pl.piotrtrybala.database.command.Comma
                 new ShowCommandParser(),
                 new UpdateCommandParser(),
                 new UseCommandParser(),
-                new PasswordCommandParser()
+                new PasswordCommandParser(),
+                new QueryCommandParser()
         );
     }
 
