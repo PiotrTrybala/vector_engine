@@ -30,7 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public class SelectCommandHandler implements CommandHandler{
+public class SelectCommandHandler implements CommandHandler {
 
     private static final Logger LOGGER = LogManager.getLogger(SelectCommandHandler.class.getName());
 
@@ -79,7 +79,9 @@ public class SelectCommandHandler implements CommandHandler{
                 return ("Could not retrieve embeddings")::toCharArray;
             }
 
-            if (selectType == SelectType.METADATA) {
+            if (selectType == SelectType.ALL) {
+                // implement select all operation
+            } else if (selectType == SelectType.METADATA) {
                 List<String> keys = selectCommand.getMetadata();
                 List<HashMap<String, Object>> metadataList = null;
                 try {
@@ -92,7 +94,7 @@ public class SelectCommandHandler implements CommandHandler{
                     throw new RuntimeException(e);
                 }
                 return new SelectResult(metadataList, null);
-            } else {
+            } else if (selectType == SelectType.TEXT) {
                 List<HashMap<String, Object>> embeddingsText = ExecutorUtils.selectEmbeddingsText(embeddings);
                 return new SelectResult(embeddingsText, null);
             }

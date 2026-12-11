@@ -6,7 +6,8 @@ public enum Status {
     UNKNOWN_COMMAND("unknown_command"),
     NO_HANDSHAKE("no_handshake"),
     NO_QUERY("no_query"),
-    NOT_FOUND("not_found"),;
+    NOT_FOUND("not_found"),
+    NOT_CREATED("not_created");
 
     private final String status;
 

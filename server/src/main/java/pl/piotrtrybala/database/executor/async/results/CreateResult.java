@@ -9,11 +9,8 @@ import java.util.Map;
 
 public class CreateResult extends BaseResult implements AsyncResult {
 
-    private final String name;
-
-    public CreateResult(String name) {
+    public CreateResult() {
         super(Source.QUERY);
-        this.name = name;
     }
 
     @Override
@@ -21,9 +18,6 @@ public class CreateResult extends BaseResult implements AsyncResult {
         return ResultBuilder.newBuilder()
                 .status(status)
                 .error(error)
-                .data(new HashMap<>(Map.of(
-                        "name", this.name
-                )))
                 .build()
                 .toCharArray();
     }

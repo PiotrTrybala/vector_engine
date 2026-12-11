@@ -79,7 +79,9 @@ public class InsertCommandHandler implements CommandHandler{
             LOGGER.error("Could not insert embedding into collection: {}", e.getMessage());
             return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;
         }
-        return new InsertResult(id, vector);
+        InsertResult result = new InsertResult(id, vector);
+        result.setStatus(Status.OK);
+        return result;
     }
 
     @Override

@@ -2,7 +2,9 @@ package pl.piotrtrybala.database.command.enums;
 
 public enum SelectType {
     METADATA("METADATA"),
-    TEXT("TEXT"),;
+    TEXT("TEXT"),
+    IMAGE("IMAGE"),
+    ALL("ALL"),;
 
     private final String type;
 

@@ -6,7 +6,8 @@ public enum Error {
     AUTHENTICATION("failed to authenticate"),
     HANDSHAKE("failed to handshake"),
     QUERY("query should start with QUERY command"),
-    COLLECTION_NOT_FOUND("collection was not found");
+    COLLECTION_NOT_FOUND("collection was not found"),
+    COLLECTION_NOT_CREATED("collection was not created"),;
 
     private final String message;
 
