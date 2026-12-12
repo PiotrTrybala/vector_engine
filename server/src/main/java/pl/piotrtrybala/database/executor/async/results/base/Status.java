@@ -7,7 +7,10 @@ public enum Status {
     NO_HANDSHAKE("no_handshake"),
     NO_QUERY("no_query"),
     NOT_FOUND("not_found"),
-    NOT_CREATED("not_created");
+    NOT_CREATED("not_created"),
+    NOT_UPDATED("not_updated"),
+    NOT_IMPLEMENTED("not_implemented"),
+    NOT_IN_SYNC("not_in_sync"),;
 
     private final String status;
 

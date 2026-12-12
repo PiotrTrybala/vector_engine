@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.impl;
+package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -6,15 +6,10 @@ import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
-import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.impl.CommandParserImpl;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingUtils;
-import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.engine.Engine;
-import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;
-import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
 import pl.piotrtrybala.database.executor.async.Payload;
 import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
@@ -32,9 +27,9 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AsyncEngineImpl implements Engine {
+public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
 
-    private static final Logger LOGGER = LogManager.getLogger(AsyncEngineImpl.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(AsyncEngine.class.getName());
 
 
     private final EntrypointConfig.EngineConfig config;
@@ -42,7 +37,7 @@ public class AsyncEngineImpl implements Engine {
     private CommandParser parser;
     private Executor<AsyncResult, pl.piotrtrybala.database.executor.async.Payload> executor;
 
-    public AsyncEngineImpl(EntrypointConfig.EngineConfig config) {
+    public AsyncEngine(EntrypointConfig.EngineConfig config) {
         this.config = config;
     }
 

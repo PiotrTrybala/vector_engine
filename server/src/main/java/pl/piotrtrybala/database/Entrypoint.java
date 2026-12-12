@@ -3,16 +3,14 @@ package pl.piotrtrybala.database;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
-import pl.piotrtrybala.database.engine.Engine;
 import pl.piotrtrybala.database.engine.EngineException;
-import pl.piotrtrybala.database.engine.impl.AsyncEngineImpl;
+import pl.piotrtrybala.database.engine.AsyncEngine;
 import pl.piotrtrybala.database.security.AuthenticationManager;
 import pl.piotrtrybala.database.storage.ConnectionManager;
 import pl.piotrtrybala.database.storage.MetadataSchemaLoader;
 import pl.piotrtrybala.database.storage.MetadataStorage;
 
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 public class Entrypoint {
@@ -21,7 +19,7 @@ public class Entrypoint {
 
     private EntrypointConfig config;
 
-    private Engine engine;
+    private pl.piotrtrybala.database.engine.Engine engine;
 
     private static Entrypoint instance;
 
@@ -51,7 +49,7 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = config;
-            instance.engine = new AsyncEngineImpl(config.getEngineConfig());
+            instance.engine = new AsyncEngine(config.getEngineConfig());
 
             MetadataSchemaLoader loader = new MetadataSchemaLoader();
             try {

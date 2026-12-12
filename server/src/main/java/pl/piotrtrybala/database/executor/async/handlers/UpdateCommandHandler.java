@@ -9,11 +9,10 @@ import pl.piotrtrybala.database.command.types.UpdateCommand;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
-import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
-import pl.piotrtrybala.database.executor.async.results.base.Status;
 import pl.piotrtrybala.database.executor.async.results.UpdateResult;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -34,10 +33,7 @@ public class UpdateCommandHandler implements CommandHandler {
     public AsyncResult handle(Context context, Command command) {
 
         if (!context.isQuery()) {
-            return ResultBuilder.newBuilder()
-                    .status(Status.NO_QUERY)
-                    .error(Error.QUERY)
-                    .build()::toCharArray;
+            return new ErrorResult(Source.QUERY, Status.NO_QUERY, Error.QUERY);
         }
 
         UpdateCommand updateCommand = (UpdateCommand) command;
@@ -50,7 +46,7 @@ public class UpdateCommandHandler implements CommandHandler {
         }
 
         if (currentCollection == null) {
-            return ("Could not find this collection: " + updateCommand.getCollectionName())::toCharArray;
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         UpdateEntityType updateEntity = updateCommand.getType();
@@ -66,7 +62,7 @@ public class UpdateCommandHandler implements CommandHandler {
                     );
                 } catch (RepositoryException e) {
                     LOGGER.error("Could not update embeddings: {}", e.getMessage());
-                    return "Could not update embeddings"::toCharArray;
+                    return new ErrorResult(Source.QUERY, Status.NOT_UPDATED, Error.EMBEDDINGS_NOT_UPDATED);
                 }
 
                 try {
@@ -76,9 +72,8 @@ public class UpdateCommandHandler implements CommandHandler {
                     }
                 } catch (RepositoryException e) {
                     LOGGER.error("Could not update embeddings metadata: {}", e.getMessage());
-                    return "Could not update embeddings metadata"::toCharArray;
+                    return new ErrorResult(Source.QUERY, Status.NOT_UPDATED, Error.METADATA_NOT_UPDATED);
                 }
-
             } else {
                 Object idValue = where.getValue("id");
                 Object embeddingValue = where.getValue("vector");
@@ -93,27 +88,29 @@ public class UpdateCommandHandler implements CommandHandler {
                             embedding = e.get();
                         }
                     } catch (RepositoryException e) {
-                        return ("Could not found embedding with id: " + id)::toCharArray;
+                        return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.EMBEDDING_NOT_FOUND);
                     }
 
                     if (embedding == null) {
-                        return ("Could not found embedding with id: " + id)::toCharArray;
+                        return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.EMBEDDING_NOT_FOUND);
                     }
 
                     try {
                         embedding.setMetadata(updateCommand.getMetadata());
                         MetadataStorage.getInstance().getEmbeddingRepository().update(embedding);
                     } catch (RepositoryException e) {
-                        return ("Could not update embedding with id: " + id)::toCharArray;
+                        return new ErrorResult(Source.QUERY, Status.NOT_UPDATED, Error.EMBEDDINGS_NOT_UPDATED);
                     }
                 } else if (embeddingValue != null) {
                     float[] embedding = (float[]) embeddingValue;
-                    return "Not implemented"::toCharArray;
+                    return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_IMPLEMENTED);
                 }
             }
         }
 
-        return new UpdateResult();
+        UpdateResult result = new UpdateResult();
+        result.setStatus(Status.OK);
+        return result;
     }
 
     @Override

@@ -11,11 +11,10 @@ import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
-import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.executor.async.results.SelectResult;
-import pl.piotrtrybala.database.executor.async.results.base.Status;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -59,7 +58,7 @@ public class SelectCommandHandler implements CommandHandler {
         }
 
         if (currentCollection == null) {
-            return ("Could not find this collection: " + selectCommand.getCollectionName())::toCharArray;
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         if (where == null) {
@@ -96,7 +95,9 @@ public class SelectCommandHandler implements CommandHandler {
                 return new SelectResult(metadataList, null);
             } else if (selectType == SelectType.TEXT) {
                 List<HashMap<String, Object>> embeddingsText = ExecutorUtils.selectEmbeddingsText(embeddings);
-                return new SelectResult(embeddingsText, null);
+                SelectResult result = new SelectResult(embeddingsText, null);
+                result.setStatus(Status.OK);
+                return result;
             }
         } else {
             LOGGER.info("select with where clause");
@@ -113,16 +114,19 @@ public class SelectCommandHandler implements CommandHandler {
                         Optional<Embedding> embedding = MetadataStorage.getInstance().getEmbeddingRepository().findById(result.id());
                         embedding.ifPresent(embeddings::add);
                     } catch (RepositoryException e) {
-                        return ("Index is not synchronized with database")::toCharArray;
+                        return new ErrorResult(Source.QUERY, Status.NOT_IN_SYNC, Error.NOT_IN_SYNC);
                     }
                 }
 
-                return new SelectResult(null, embeddings);
-
+                SelectResult result = new SelectResult(null, embeddings);
+                result.setStatus(Status.OK);
+                return result;
             } else {
-                return "Operation is not supported yet"::toCharArray;
+                return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_SUPPORTED);
             }
         }
+
+        return new SelectResult(null, null);
     }
 
     @Override

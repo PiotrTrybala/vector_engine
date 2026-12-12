@@ -7,7 +7,13 @@ public enum Error {
     HANDSHAKE("failed to handshake"),
     QUERY("query should start with QUERY command"),
     COLLECTION_NOT_FOUND("collection was not found"),
-    COLLECTION_NOT_CREATED("collection was not created"),;
+    COLLECTION_NOT_CREATED("collection was not created"),
+    EMBEDDINGS_NOT_UPDATED("embeddings could not updated"),
+    METADATA_NOT_UPDATED("embeddings metadata could not updated"),
+    EMBEDDING_NOT_FOUND("embedding was not found"),
+    NOT_IMPLEMENTED("feature is not implemented"),
+    NOT_IN_SYNC("index is not synchronized"),
+    NOT_SUPPORTED("action is not supported");
 
     private final String message;
 
