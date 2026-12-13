@@ -14,7 +14,8 @@ public class Group {
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
-    public Group() {
+    public Group(String groupName) {
+        this.name = groupName;
         this.permissions = new GroupedPermissions();
     }
 

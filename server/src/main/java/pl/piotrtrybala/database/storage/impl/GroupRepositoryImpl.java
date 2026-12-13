@@ -45,6 +45,7 @@ public class GroupRepositoryImpl implements GroupRepository {
         }
     }
 
+    @Override
     public Optional<Group> findByName(String name) throws RepositoryException {
         String sql = "SELECT * FROM groups WHERE name = ?";
 

@@ -145,6 +145,10 @@ Parameters:
   - id: select by id
 - value: limiting 
 
+## Authentication API
+
+
+
 //        Connection connection = ConnectionManager.getConnection();
 //
 //        AuthManager manager = new AuthManager(connection);

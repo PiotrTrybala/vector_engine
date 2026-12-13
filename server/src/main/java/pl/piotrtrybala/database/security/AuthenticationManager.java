@@ -8,8 +8,11 @@ import pl.piotrtrybala.database.security.session.Session;
 import pl.piotrtrybala.database.security.session.impl.SessionManagerImpl;
 import pl.piotrtrybala.database.storage.MetadataUtils;
 import pl.piotrtrybala.database.storage.RepositoryException;
+import pl.piotrtrybala.database.storage.impl.GroupRepositoryImpl;
 import pl.piotrtrybala.database.storage.impl.UserRepositoryImpl;
+import pl.piotrtrybala.database.storage.repositories.GroupRepository;
 import pl.piotrtrybala.database.storage.repositories.UserRepository;
+import pl.piotrtrybala.database.storage.types.Group;
 import pl.piotrtrybala.database.storage.types.User;
 
 import java.util.Optional;
@@ -20,12 +23,14 @@ public class AuthenticationManager {
 
     private final SessionManager<Session> sessionManager;
     private final UserRepository userRepository;
+    private final GroupRepository groupRepository;
 
     private static AuthenticationManager instance;
 
     private AuthenticationManager() {
         this.sessionManager = new SessionManagerImpl();
         this.userRepository = new UserRepositoryImpl();
+        this.groupRepository = new GroupRepositoryImpl();
     }
 
     public static synchronized void initialize(EntrypointConfig.AuthConfig config) {
@@ -81,5 +86,24 @@ public class AuthenticationManager {
     public void updatePassword(User user, String password) throws RepositoryException {
         user.setPassword(password);
         this.userRepository.update(user);
+    }
+
+    public Group createGroup(String groupName) throws RepositoryException {
+        int id = groupRepository.insert(new Group(groupName));
+        Optional<Group> group = groupRepository.findById(id);
+        return group.orElse(null);
+    }
+
+    public Group getGroup(String groupName) throws RepositoryException {
+        return groupRepository.findByName(groupName).orElse(null);
+    }
+
+    public User createUser(String username, String password) throws RepositoryException {
+        int id = userRepository.insert(new User(username, password, false, new GroupedPermissions()));
+        return userRepository.findById(id).orElse(null);
+    }
+
+    public User getUser(String username) throws RepositoryException {
+        return userRepository.findByUsername(username).orElse(null);
     }
 }
