@@ -1,6 +1,8 @@
 package pl.piotrtrybala.database.command;
 
 import pl.piotrtrybala.database.command.handlers.*;
+import pl.piotrtrybala.database.command.tokenizer.Token;
+import pl.piotrtrybala.database.command.tokenizer.Tokenizer;
 
 import java.nio.CharBuffer;
 import java.util.ArrayList;
@@ -10,7 +12,10 @@ public class CommandParserImpl implements pl.piotrtrybala.database.command.Comma
 
     private final List<pl.piotrtrybala.database.command.handlers.CommandParser> parsers;
 
+    private final Tokenizer tokenizer;
+
     public CommandParserImpl() {
+        this.tokenizer = new Tokenizer();
         this.parsers = List.of(
                 new AuthCommandParser(),
                 new CreateCommandParser(),
@@ -54,9 +59,9 @@ public class CommandParserImpl implements pl.piotrtrybala.database.command.Comma
 
         for (String rawCmd : rawCmds) {
             boolean matchedCmdHandler = false;
-
+            List<Token> tokens = tokenizer.tokenize(rawCmd);
             for (pl.piotrtrybala.database.command.handlers.CommandParser parser : parsers) {
-                if (parser.canParse(rawCmd)) {
+                if (parser.canParse(tokens)) {
                     cmds.add(parser.parse(rawCmd));
                     matchedCmdHandler = true;
                     break;

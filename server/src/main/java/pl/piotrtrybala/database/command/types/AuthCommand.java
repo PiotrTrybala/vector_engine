@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.command.types;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.List;
 
@@ -11,13 +12,12 @@ public class AuthCommand implements Command {
     private final String username;
     private final String password;
 
-    public AuthCommand(String command) {
-        List<String> tokens = CommandUtils.preprocess(command);
+    public AuthCommand(List<Token> tokens) {
 
         int USERNAME_INDEX = 1;
-        this.username = tokens.get(USERNAME_INDEX).trim();
+        this.username = tokens.get(USERNAME_INDEX).getToken();
         int PASSWORD_INDEX = 2;
-        this.password = tokens.get(PASSWORD_INDEX).trim();
+        this.password = tokens.get(PASSWORD_INDEX).getToken();
     }
 
     public AuthCommand(String username, String password) {

@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.command;
 import pl.piotrtrybala.database.command.enums.Keyword;
 import pl.piotrtrybala.database.command.enums.MetadataValueType;
 import pl.piotrtrybala.database.command.enums.SelectType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ public class CommandUtils {
     public static int DEFAULT_LIMIT = 5;
     public static int DEFAULT_OFFSET = 0;
 
-    public static byte[] parseEmbeddingData(List<String> tokens) throws CommandException {
+    public static byte[] parseEmbeddingData(List<Token> tokens) throws CommandException {
 
         int beginKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.BEGIN);
         int endKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.END);
@@ -38,7 +39,7 @@ public class CommandUtils {
             throw new CommandException("begin keyword at the end of command");
         }
 
-        String data = tokens.get(beginKeywordIndex + 1);
+        String data = tokens.get(beginKeywordIndex + 1).getToken();
 
         if (!data.startsWith("`") || !data.endsWith("`")) {
             throw new CommandException("invalid data definition");
@@ -47,7 +48,7 @@ public class CommandUtils {
         return StandardCharsets.UTF_8.encode(data.substring(1, data.length() - 1)).array();
     }
 
-    public static HashMap<String, Object> parseMetadata(List<String> tokens) throws CommandException {
+    public static HashMap<String, Object> parseMetadata(List<Token> tokens) throws CommandException {
         HashMap<String, Object> metadata = new HashMap<>();
 
         int metadataKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.VALUE);
@@ -56,7 +57,7 @@ public class CommandUtils {
             throw new CommandException("value keyword at the end of command");
         }
 
-        String data = tokens.get(metadataKeywordIndex + 1);
+        String data = tokens.get(metadataKeywordIndex + 1).getToken();
 
         if (!data.startsWith("[") || !data.endsWith("]")) {
             throw new CommandException("invalid open expression");
@@ -132,7 +133,7 @@ public class CommandUtils {
         }
     }
 
-    public static List<String> parseMetadataKeys(List<String> tokens) throws CommandException {
+    public static List<String> parseMetadataKeys(List<Token> tokens) throws CommandException {
 
         int metadataKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.METADATA);
 
@@ -144,7 +145,7 @@ public class CommandUtils {
             throw new CommandException("metadata keyword at the of the command");
         }
 
-        String keys = tokens.get(metadataKeywordIndex + 1);
+        String keys = tokens.get(metadataKeywordIndex + 1).getToken();
 
         if (!keys.startsWith("[")) {
             throw new CommandException("incorrectly opened metadata");
@@ -160,7 +161,7 @@ public class CommandUtils {
                 .toList();
     }
 
-    public static String parseCollectionName(List<String> tokens) throws CommandException {
+    public static String parseCollectionName(List<Token> tokens) throws CommandException {
         int fromKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.FROM);
 
         if (fromKeywordIndex == -1) {
@@ -171,7 +172,7 @@ public class CommandUtils {
             throw new CommandException("from keyword at the end of command");
         }
 
-        return tokens.get(fromKeywordIndex + 1).trim();
+        return tokens.get(fromKeywordIndex + 1).getToken().trim();
     }
 
     public static List<String> retrieveExpressionTokens(List<String> tokens) throws CommandException {
@@ -197,7 +198,7 @@ public class CommandUtils {
         return exprTokens;
     }
 
-    public static int parseLimit(List<String> tokens) throws CommandException {
+    public static int parseLimit(List<Token> tokens) throws CommandException {
 
         int limitKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.LIMIT);
 
@@ -209,7 +210,7 @@ public class CommandUtils {
             throw new CommandException("limit keyword at the end of sequence");
         }
 
-        String limitToken = tokens.get(limitKeywordIndex + 1);
+        String limitToken = tokens.get(limitKeywordIndex + 1).getToken();
 
         try {
             return Integer.parseInt(limitToken.trim());
@@ -218,7 +219,7 @@ public class CommandUtils {
         }
     }
 
-    public static int parseOffset(List<String> tokens) throws CommandException {
+    public static int parseOffset(List<Token> tokens) throws CommandException {
 
         int offsetKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.OFFSET);
 
@@ -230,7 +231,7 @@ public class CommandUtils {
             throw new CommandException("offset keyword at the end of sequence");
         }
 
-        String offsetToken = tokens.get(offsetKeywordIndex + 1);
+        String offsetToken = tokens.get(offsetKeywordIndex + 1).getToken();
 
         try {
             return Integer.parseInt(offsetToken.trim());
@@ -241,16 +242,16 @@ public class CommandUtils {
 
 
 
-    public static List<String> skipUntilKeyword(List<String> tokens, Keyword keyword) {
+    public static List<String> skipUntilKeyword(List<Token> tokens, Keyword keyword) {
         List<String> output = new ArrayList<>();
         boolean canAdd = false;
-        for (String s : tokens) {
-            if (s.equals(keyword.getKeyword())) {
+        for (Token s : tokens) {
+            if (s.getToken().equals(keyword.getKeyword())) {
                 canAdd = true;
                 continue;
             }
 
-            if (canAdd) output.add(s);
+            if (canAdd) output.add(s.getToken());
         }
         return output;
     }
@@ -270,9 +271,9 @@ public class CommandUtils {
         return tokens;
     }
 
-    public static int findKeywordIndex(List<String> tokens, Keyword keyword) {
+    public static int findKeywordIndex(List<Token> tokens, Keyword keyword) {
         for (int i = 0; i < tokens.size(); i++) {
-            if (Keyword.is(tokens.get(i), keyword)) {
+            if (Keyword.is(tokens.get(i).getToken(), keyword)) {
                 return i;
             }
         }

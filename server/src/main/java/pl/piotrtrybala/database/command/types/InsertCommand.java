@@ -5,6 +5,7 @@ import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.enums.EmbeddingType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.Arrays;
 import java.util.List;
@@ -18,11 +19,9 @@ public class InsertCommand implements Command {
     private final EmbeddingType type;
     private final byte[] data;
 
-    public InsertCommand(String command) throws CommandException {
-        List<String> tokens = CommandUtils.preprocess(command);
-
-        this.collectionName = tokens.get(COLLECTION_NAME_INDEX).trim();
-        this.type = EmbeddingType.valueOf(tokens.get(TYPE_INDEX).trim().toUpperCase());
+    public InsertCommand(List<Token> tokens) throws CommandException {
+        this.collectionName = tokens.get(COLLECTION_NAME_INDEX).getToken().trim();
+        this.type = EmbeddingType.valueOf(tokens.get(TYPE_INDEX).getToken().trim().toUpperCase());
         this.data = CommandUtils.parseEmbeddingData(tokens);
     }
 
