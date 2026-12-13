@@ -42,7 +42,7 @@ public class UpdateCommandHandler implements CommandHandler {
         try {
             currentCollection = ExecutorUtils.selectCollection(context, updateCommand.getCollectionName());
         } catch (ExecutorException e) {
-            throw new RuntimeException(e);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         if (currentCollection == null) {

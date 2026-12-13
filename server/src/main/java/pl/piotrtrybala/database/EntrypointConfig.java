@@ -55,6 +55,13 @@ public class EntrypointConfig {
         this.embedderConfig = new EmbedderConfig();
     }
 
+    private static final int MAX_EMBEDDING_INDEX_SIZE = 10000;
+
+    public EntrypointConfig(String path) {
+        this.authConfig = new AuthConfig();
+        this.engineConfig = new EngineConfig();
+        this.embedderConfig = new EmbedderConfig();
+    }
     public AuthConfig getAuthConfig() {
         return authConfig;
     }

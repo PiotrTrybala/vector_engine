@@ -10,7 +10,8 @@ public enum Status {
     NOT_CREATED("not_created"),
     NOT_UPDATED("not_updated"),
     NOT_IMPLEMENTED("not_implemented"),
-    NOT_IN_SYNC("not_in_sync"),;
+    NOT_IN_SYNC("not_in_sync"),
+    NO_DATA("no_data");
 
     private final String status;
 

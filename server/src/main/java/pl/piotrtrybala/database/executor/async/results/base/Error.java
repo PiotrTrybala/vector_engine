@@ -13,7 +13,8 @@ public enum Error {
     EMBEDDING_NOT_FOUND("embedding was not found"),
     NOT_IMPLEMENTED("feature is not implemented"),
     NOT_IN_SYNC("index is not synchronized"),
-    NOT_SUPPORTED("action is not supported");
+    NOT_SUPPORTED("action is not supported"),
+    EMBEDDINGS_NOT_FOUND("embeddings could not be found"),;
 
     private final String message;
 

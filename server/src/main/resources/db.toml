@@ -1,0 +1,15 @@
+[general]
+port=15575
+idle_timeout=10
+max_command_buffer_size=32768
+workers=10
+
+[auth]
+root_password="root"
+username="admin"
+password="admin"
+
+[embedder]
+embedding_dimension=4
+max_write_buffer_size=32678
+max_chunk_buffer_size=4096

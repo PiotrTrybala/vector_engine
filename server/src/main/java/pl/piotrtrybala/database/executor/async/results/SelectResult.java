@@ -14,8 +14,8 @@ import java.util.Map;
 
 public class SelectResult extends BaseResult implements AsyncResult {
 
-    private final List<HashMap<String, Object>> embeddingMetadata;
-    private final List<Embedding> embeddings;
+    private List<HashMap<String, Object>> embeddingMetadata;
+    private List<Embedding> embeddings;
 
     public SelectResult(List<HashMap<String, Object>> embeddingMetadata, List<Embedding> embeddings) {
         super(Source.QUERY);

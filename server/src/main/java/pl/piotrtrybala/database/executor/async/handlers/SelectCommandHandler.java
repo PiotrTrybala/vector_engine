@@ -54,7 +54,7 @@ public class SelectCommandHandler implements CommandHandler {
         try {
             currentCollection = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
         } catch (ExecutorException e) {
-            throw new RuntimeException(e);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         if (currentCollection == null) {
@@ -75,11 +75,12 @@ public class SelectCommandHandler implements CommandHandler {
                 LOGGER.info("retrieved list of {} embeddings", embeddings.size());
             } catch (RepositoryException e) {
                 LOGGER.error("could not retrieve embeddings: {}", e.getMessage());
-                return ("Could not retrieve embeddings")::toCharArray;
+                return new ErrorResult(Source.QUERY, Status.NO_DATA, Error.EMBEDDINGS_NOT_FOUND);
             }
 
             if (selectType == SelectType.ALL) {
                 // implement select all operation
+                return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_IMPLEMENTED);
             } else if (selectType == SelectType.METADATA) {
                 List<String> keys = selectCommand.getMetadata();
                 List<HashMap<String, Object>> metadataList = null;
@@ -90,9 +91,12 @@ public class SelectCommandHandler implements CommandHandler {
                             true
                     );
                 } catch (ExecutorException e) {
-                    throw new RuntimeException(e);
+                    return new ErrorResult(Source.QUERY, Status.NO_DATA, Error.EMBEDDINGS_NOT_FOUND);
                 }
-                return new SelectResult(metadataList, null);
+
+                SelectResult result = new SelectResult(metadataList, null);
+                result.setStatus(Status.OK);
+                return result;
             } else if (selectType == SelectType.TEXT) {
                 List<HashMap<String, Object>> embeddingsText = ExecutorUtils.selectEmbeddingsText(embeddings);
                 SelectResult result = new SelectResult(embeddingsText, null);
@@ -126,7 +130,7 @@ public class SelectCommandHandler implements CommandHandler {
             }
         }
 
-        return new SelectResult(null, null);
+        return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_SUPPORTED);
     }
 
     @Override
