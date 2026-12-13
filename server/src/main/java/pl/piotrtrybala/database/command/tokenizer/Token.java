@@ -4,9 +4,9 @@ import pl.piotrtrybala.database.command.enums.Keyword;
 
 public class Token {
 
-    private String token;
-    private TokenType type;
-    private Keyword keyword;
+    private final String token;
+    private final TokenType type;
+    private final Keyword keyword;
 
     public enum TokenType {
         VALUE,
@@ -24,24 +24,12 @@ public class Token {
         return token;
     }
 
-    public void setToken(String token) {
-        this.token = token;
-    }
-
     public TokenType getType() {
         return type;
     }
 
-    public void setType(TokenType type) {
-        this.type = type;
-    }
-
     public Keyword getKeyword() {
         return keyword;
-    }
-
-    public void setKeyword(Keyword keyword) {
-        this.keyword = keyword;
     }
 
     public boolean isKeyword() {
