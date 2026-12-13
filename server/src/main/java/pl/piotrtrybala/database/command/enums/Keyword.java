@@ -2,6 +2,8 @@ package pl.piotrtrybala.database.command.enums;
 
 import pl.piotrtrybala.database.command.CommandException;
 
+import java.util.Locale;
+
 public enum Keyword {
     HANDSHAKE("HANDSHAKE"),
     AUTH("AUTH"),
@@ -42,15 +44,18 @@ public enum Keyword {
     }
 
     public static boolean is(String source, Keyword keyword) {
-        return source.equals(keyword.toString());
+        return source != null && source.equals(keyword.toString());
     }
 
-    public static boolean match(String source, Keyword keyword) throws CommandException {
+    public static boolean match(String source, Keyword expected) throws CommandException {
+        if (source == null || source.isBlank()) {
+            throw new CommandException("invalid keyword: expected " + expected);
+        }
         try {
-            Keyword sourceKeyword = Keyword.valueOf(source.trim().toUpperCase());
-            return sourceKeyword.equals(keyword);
-        } catch(Exception e) {
-            throw new CommandException("invalid keyword: " + keyword);
+            Keyword actual = Keyword.valueOf(source.trim().toUpperCase(Locale.ROOT));
+            return actual == expected;
+        } catch (IllegalArgumentException e) {
+            throw new CommandException("invalid keyword '" + source + "', expected " + expected);
         }
     }
 }

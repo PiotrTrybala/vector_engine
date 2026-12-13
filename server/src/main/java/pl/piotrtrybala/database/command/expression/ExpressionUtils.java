@@ -38,12 +38,6 @@ public class ExpressionUtils {
         } catch(NumberFormatException ignored) {}
 
         // array of floats
-
-        if ((trimmed.startsWith("\"") && trimmed.endsWith("\"")) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-            return trimmed.substring(1, trimmed.length() - 1);
-        }
-
-        // array of floats
         if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
             String inner = trimmed.substring(1, trimmed.length() - 1).trim();
             if (inner.isEmpty()) {
