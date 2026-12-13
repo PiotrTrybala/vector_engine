@@ -22,7 +22,6 @@ public class AsyncExecutor implements Executor<AsyncResult, Payload> {
 
     public AsyncExecutor() {
         this.handlers = new HashMap<>();
-
         this.handlers.put(CommandType.HANDSHAKE, new HandshakeCommandHandler());
         this.handlers.put(CommandType.AUTH, new AuthCommandHandler());
         this.handlers.put(CommandType.QUERY, new QueryCommandHandler());
@@ -37,25 +36,20 @@ public class AsyncExecutor implements Executor<AsyncResult, Payload> {
 
     @Override
     public AsyncResult execute(Payload payload) {
-        LOGGER.info("processing query...");
-
-        LOGGER.info("dispatching {}", payload.getCommand().getQueryType().toString());
-
-        CommandHandler handler = this.handlers.get(payload.getCommand().getQueryType());
+        LOGGER.info("dispatching {}", payload.getCommand().getCommandType().toString());
+        CommandHandler handler = this.handlers.get(payload.getCommand().getCommandType());
         if (handler == null) {
             return new Error(ExecutorError.UNSUPPORTED_COMMAND_TYPE);
         }
-
         List<Middleware<Context>> middlewares = handler.getMiddleware();
+        LOGGER.info("processing middlewares: {} found", middlewares.size());
         for (Middleware<Context> middleware : middlewares) {
             if (!middleware.allow(payload.getContext())) {
                 return middleware.reason()::toCharArray;
             }
         }
-
         AsyncResult result = handler.handle(payload.getContext(), payload.getCommand());
         handler.after(payload.getContext());
-
         return result;
     }
 }

@@ -21,6 +21,7 @@ import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -44,7 +45,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
     @Override
     public void init() throws EngineException {
         this.workerPool = Executors.newFixedThreadPool(
-                config.processingWorkerPoolSize()
+                config.getWorkers()
         );
         this.parser = new CommandParserImpl();
         this.executor = new AsyncExecutor();
@@ -57,7 +58,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
              ServerSocketChannel serverChannel = ServerSocketChannel.open()
         ) {
 
-            serverChannel.bind(new InetSocketAddress(config.port()));
+            serverChannel.bind(new InetSocketAddress(config.getPort()));
             serverChannel.configureBlocking(false);
             serverChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
             serverChannel.register(selector, SelectionKey.OP_ACCEPT);
@@ -110,7 +111,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
             return;
         }
 
-        ByteBuffer buffer = ByteBuffer.allocate(config.maxQueryBufferSize());
+        ByteBuffer buffer = ByteBuffer.allocate(config.getMaxCommandBufferSize());
 
         try {
             int bytesRead = channel.read(buffer);
@@ -119,56 +120,57 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
                 return;
             }
             buffer.flip();
+
+            List<Command> commands = new ArrayList<>();
             try {
-                List<Command> commands = parser.parse(StandardCharsets.UTF_8.decode(buffer).array());
-                workerPool.submit(() -> {
-                    try {
-                        for (Command command : commands) {
-                            AsyncResult result = this.executor.execute(new Payload(context, command));
-                            BaseResult baseResult = (BaseResult) result;
-
-                            if ((baseResult.getSource() == Source.HANDSHAKE && baseResult.isHandshakeError())
-                                    || (baseResult.getSource() == Source.QUERY && baseResult.isQueryError())) {
-                                char[] output = result.getResult();
-                                context.write(EmbeddingUtils.toBytes(output));
-                                context.flush();
-                                break;
-                            }
-
-                            char[] output = result.getResult();
-                            context.write(EmbeddingUtils.toBytes(output));
-                            context.flush();
-                        }
-                    } catch (IOException e) {
-                        LOGGER.error("could not write data to client: {}", e.getMessage());
-                    } catch (Exception e) {
-                        LOGGER.error("failed to execute command: " + e.getMessage());
-                        try {
-                            context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
-                            context.flush();
-                        } catch (IOException ex) {
-                            LOGGER.error("could not write data to client: {}", e.getMessage());
-                        }
-                    } finally {
-                        try {
-                            if (key.isValid()) {
-                                this.enableRead(key);
-                                key.selector().wakeup();
-                            }
-                        } catch (Exception ignored) {
-                            LOGGER.error("exception: {}", ignored.getMessage());
-                        }
-                    }
-                });
+                char[] source = StandardCharsets.UTF_8.decode(buffer).array();
+                commands = parser.parse(source);
             } catch (CommandException e) {
                 LOGGER.error("failed to parse commands: {}", e.getMessage());
                 context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
                 context.flush();
-            } catch (Exception e) {
-                LOGGER.error("failed to execute commands: {}", e.getMessage());
-                context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
-                context.flush();
+                buffer.clear();
+                return;
             }
+
+            List<Command> finalCommands = commands;
+            workerPool.submit(() -> {
+                try {
+                    for (Command command : finalCommands) {
+                        AsyncResult result = this.executor.execute(new Payload(context, command));
+                        BaseResult baseResult = (BaseResult) result;
+
+                        if ((baseResult.getSource() == Source.HANDSHAKE && baseResult.isHandshakeError())
+                                || (baseResult.getSource() == Source.QUERY && baseResult.isQueryError())) {
+                            char[] output = result.getResult();
+                            context.write(EmbeddingUtils.toBytes(output));
+                            context.flush();
+                            break;
+                        }
+
+                        char[] output = result.getResult();
+                        context.write(EmbeddingUtils.toBytes(output));
+                        context.flush();
+                    }
+                } catch (IOException e) {
+                    LOGGER.error("failed to write data to client: {}", e.getMessage());
+                } catch (Exception e) {
+                    LOGGER.error("failed to execute command: {}", e.getMessage());
+                    try {
+                        context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
+                        context.flush();
+                    } catch (IOException ex) {
+                        LOGGER.error("could not write data to client: {}", e.getMessage());
+                    }
+                } finally {
+                    try {
+                        if (key.isValid()) {
+                            this.enableRead(key);
+                            key.selector().wakeup();
+                        }
+                    } catch (Exception ignored) {}
+                }
+            });
 
             buffer.clear();
         } catch (IOException e) {

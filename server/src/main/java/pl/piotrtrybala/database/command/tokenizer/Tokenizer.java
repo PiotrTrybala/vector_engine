@@ -15,7 +15,7 @@ public class Tokenizer {
     private static final String TOKEN_REGEX = "`[^`]*`|\\[[^\\]]*\\]|=|\\(|\\)|[^\\s,;=()]+";
     private static final Pattern TOKEN_PATTERN = Pattern.compile(TOKEN_REGEX);
 
-    public List<Token> tokenize(String command) {
+    public List<Token> tokenize(String command) throws CommandException {
         List<Token> tokens = new ArrayList<>();
 
         if (command == null || command.trim().isEmpty()) return tokens;
