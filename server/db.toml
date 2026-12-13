@@ -1,4 +1,4 @@
-[general]
+[engine]
 port=15575
 idleTimeout=10
 maxCommandBufferSize=32768
@@ -10,6 +10,6 @@ username="admin"
 password="admin"
 
 [embedder]
-embeddingDimension=4
+embeddingDimensions=4
 maxWriteBufferSize=32678
 maxChunkBufferSize=4096

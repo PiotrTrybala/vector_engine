@@ -10,42 +10,146 @@ public class EntrypointConfig {
     public static final String DEFAULT_USERNAME = "admin";
     public static final String DEFAULT_PASSWORD = "admin";
 
-    // auth
-    public record AuthConfig(String username, String password, String rootPassword) {
+    public static class AuthConfig {
+        private String username;
+        private String password;
+        private String rootPassword;
         public AuthConfig() {
-            this(DEFAULT_USERNAME, DEFAULT_PASSWORD, DEFAULT_ROOT_PASSWORD);
+            this.username = DEFAULT_USERNAME;
+            this.password = DEFAULT_PASSWORD;
+            this.rootPassword = DEFAULT_ROOT_PASSWORD;
         }
 
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
+
+        public String getRootPassword() {
+            return rootPassword;
+        }
+
+        public void setRootPassword(String rootPassword) {
+            this.rootPassword = rootPassword;
+        }
     }
 
     public static final int DEFAULT_PORT = 15575;
     public static final int DEFAULT_IDLE_TIMEOUT = 10000;
     public static final int DEFAULT_MAX_COMMAND_BUFFER_SIZE = Short.MAX_VALUE;
-    public static final int DEFAULT_PROCESSING_WORKER_POOL_SIZE = 10;
+    public static final int DEFAULT_WORKER_POOL_SIZE = 10;
 
-    // engine parameters
-    public record EngineConfig(int port, int idleTimeout, int maxCommandBufferSize, int processingWorkerPoolSize) {
+    public static class EngineConfig {
+
+        private int port;
+        private int idleTimeout;
+        private int maxCommandBufferSize;
+        private int workers;
+
         public EngineConfig() {
-            this(DEFAULT_PORT, DEFAULT_IDLE_TIMEOUT, DEFAULT_MAX_COMMAND_BUFFER_SIZE, DEFAULT_PROCESSING_WORKER_POOL_SIZE);
+            this.port = DEFAULT_PORT;
+            this.idleTimeout = DEFAULT_IDLE_TIMEOUT;
+            this.maxCommandBufferSize = DEFAULT_MAX_COMMAND_BUFFER_SIZE;
+            this.workers = DEFAULT_WORKER_POOL_SIZE;
         }
 
+        public int getPort() {
+            return port;
+        }
+
+        public void setPort(int port) {
+            this.port = port;
+        }
+
+        public int getIdleTimeout() {
+            return idleTimeout;
+        }
+
+        public void setIdleTimeout(int idleTimeout) {
+            this.idleTimeout = idleTimeout;
+        }
+
+        public int getMaxCommandBufferSize() {
+            return maxCommandBufferSize;
+        }
+
+        public void setMaxCommandBufferSize(int maxCommandBufferSize) {
+            this.maxCommandBufferSize = maxCommandBufferSize;
+        }
+
+        public int getWorkers() {
+            return workers;
+        }
+
+        public void setWorkers(int workers) {
+            this.workers = workers;
+        }
     }
 
     public static final int DEFAULT_EMBEDDING_DIMENSIONS = 4; // dev config
     public static final int DEFAULT_MAX_WRITE_BUFFER_SIZE = Short.MAX_VALUE;
+    public static final int DEFAULT_CHUNK_BUFFER_SIZE = 4096;
     public static final int DEFAULT_MAX_INDEX_ELEMENT_COUNT = 10000;
     public static final String DEFAULT_EMBEDDINGS_INDEX_PATH = "./emb.data";
 
     // buffer
-    public record EmbedderConfig(int embeddingDimensions,
-                                 int maxWriteBufferSize,
-                                 int maxIndexElementCount,
-                                 String embeddingsIndexPath) {
+    public static class EmbedderConfig {
+
+        private int embeddingDimensions;
+        private int maxWriteBufferSize;
+        private int maxChunkBufferSize;
+        private int maxIndexElementCount;
+        private String embeddingsIndexPath;
+
         public EmbedderConfig() {
-            this(DEFAULT_EMBEDDING_DIMENSIONS,
-                    DEFAULT_MAX_WRITE_BUFFER_SIZE,
-                    DEFAULT_MAX_INDEX_ELEMENT_COUNT,
-                    DEFAULT_EMBEDDINGS_INDEX_PATH);
+            this.embeddingDimensions = DEFAULT_EMBEDDING_DIMENSIONS;
+            this.maxWriteBufferSize = DEFAULT_MAX_WRITE_BUFFER_SIZE;
+            this.maxChunkBufferSize = DEFAULT_CHUNK_BUFFER_SIZE;
+            this.maxIndexElementCount = DEFAULT_MAX_INDEX_ELEMENT_COUNT;
+            this.embeddingsIndexPath = DEFAULT_EMBEDDINGS_INDEX_PATH;
+        }
+
+        public int getEmbeddingDimensions() {
+            return embeddingDimensions;
+        }
+
+        public void setEmbeddingDimensions(int embeddingDimensions) {
+            this.embeddingDimensions = embeddingDimensions;
+        }
+
+        public int getMaxWriteBufferSize() {
+            return maxWriteBufferSize;
+        }
+
+        public void setMaxWriteBufferSize(int maxWriteBufferSize) {
+            this.maxWriteBufferSize = maxWriteBufferSize;
+        }
+
+        public int getMaxChunkBufferSize() {
+            return maxChunkBufferSize;
+        }
+
+        public void setMaxChunkBufferSize(int maxChunkBufferSize) {
+            this.maxChunkBufferSize = maxChunkBufferSize;
+        }
+
+        public int getMaxIndexElementCount() {
+            return maxIndexElementCount;
+        }
+
+        public String getEmbeddingsIndexPath() {
+            return embeddingsIndexPath;
         }
     }
 
@@ -59,9 +163,7 @@ public class EntrypointConfig {
         this.embedderConfig = new EmbedderConfig();
     }
 
-    private static final int MAX_EMBEDDING_INDEX_SIZE = 10000;
-
-    private static class General {
+    private static class Engine {
         public int port;
         public int idleTimeout;
         public int maxCommandBufferSize;
@@ -85,28 +187,25 @@ public class EntrypointConfig {
         Toml toml = new Toml().read(file);
 
         try {
-            General general = toml.getTable("general").to(General.class);
+            Engine engine = toml.getTable("engine").to(Engine.class);
             Auth auth = toml.getTable("auth").to(Auth.class);
             Embedder embedder = toml.getTable("embedder").to(Embedder.class);
 
-            this.authConfig = new AuthConfig(
-                    auth.username,
-                    auth.password,
-                    auth.rootPassword
-            );
+            this.engineConfig = new EngineConfig();
+            this.engineConfig.setPort(engine.port);
+            this.engineConfig.setIdleTimeout(engine.idleTimeout);
+            this.engineConfig.setMaxCommandBufferSize(engine.maxCommandBufferSize);
+            this.engineConfig.setWorkers(engine.workers);
 
-            this.engineConfig = new EngineConfig(
-                    general.port,
-                    general.idleTimeout,
-                    general.maxCommandBufferSize,
-                    general.workers
-            );
-            this.embedderConfig = new EmbedderConfig(
-                    embedder.embeddingDimensions,
-                    embedder.maxWriteBufferSize,
-                    embedder.maxChunkBufferSize,
-                    "./emb.data"
-            );
+            this.authConfig = new AuthConfig();
+            this.authConfig.setUsername(auth.username);
+            this.authConfig.setPassword(auth.password);
+            this.authConfig.setRootPassword(auth.rootPassword);
+
+            this.embedderConfig = new EmbedderConfig();
+            this.embedderConfig.setEmbeddingDimensions(embedder.embeddingDimensions);
+            this.embedderConfig.setMaxChunkBufferSize(embedder.maxChunkBufferSize);
+            this.embedderConfig.setMaxWriteBufferSize(embedder.maxWriteBufferSize);
         } catch (NullPointerException e) {
             throw new RuntimeException("failed to initialize config");
         }
