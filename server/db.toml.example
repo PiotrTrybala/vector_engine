@@ -1,0 +1,15 @@
+[general]
+port=15575
+idleTimeout=10
+maxCommandBufferSize=32768
+workers=10
+
+[auth]
+rootPassword="root"
+username="admin"
+password="admin"
+
+[embedder]
+embeddingDimension=4
+maxWriteBufferSize=32678
+maxChunkBufferSize=4096

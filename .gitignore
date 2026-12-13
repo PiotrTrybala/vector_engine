@@ -42,3 +42,5 @@ emb.data
 metadata.db
 metadata.db-shm
 metadata.db-wal
+
+./server/db.toml
