@@ -13,19 +13,14 @@ import java.util.List;
 public class SelectCommand implements Command {
 
     private final SelectType type;
-
     private final List<String> metadata;
-
     private final String collectionName;
-
     private Expression where = null;
-
     private final int limit;
-
     private final int offset;
 
-    public SelectCommand(String query) throws CommandException {
-        List<String> tokens = CommandUtils.preprocess(query);
+    public SelectCommand(String command) throws CommandException {
+        List<String> tokens = CommandUtils.preprocess(command);
 
         this.type = CommandUtils.parseSelectType(tokens);
 
@@ -70,7 +65,7 @@ public class SelectCommand implements Command {
 
     @Override
     public String toString() {
-        return "SelectQuery{" +
+        return "SelectCommand{" +
                 "type=" + type +
                 ", metadata=" + metadata +
                 ", collectionName='" + collectionName + '\'' +
@@ -81,7 +76,7 @@ public class SelectCommand implements Command {
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.SELECT;
     }
 }

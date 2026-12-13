@@ -7,12 +7,12 @@ import pl.piotrtrybala.database.command.types.SelectCommand;
 
 public class SelectCommandParser implements CommandParser {
     @Override
-    public boolean canParse(String query) throws CommandException {
-        return CommandClassifier.isSelectQuery(query);
+    public boolean canParse(String command) throws CommandException {
+        return CommandClassifier.isSelectCommand(command);
     }
 
     @Override
-    public Command parse(String query) throws CommandException {
-        return new SelectCommand(query);
+    public Command parse(String command) throws CommandException {
+        return new SelectCommand(command);
     }
 }

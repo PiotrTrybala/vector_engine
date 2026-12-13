@@ -255,14 +255,14 @@ public class CommandUtils {
         return output;
     }
 
-    public static List<String> preprocess(String query) {
+    public static List<String> preprocess(String command) {
         List<String> tokens = new ArrayList<>();
-        if (query == null || query.trim().isEmpty()) return tokens;
+        if (command == null || command.trim().isEmpty()) return tokens;
 
         String regex = "`[^`]*`|\\[[^\\]]*\\]|=|\\(|\\)|[^\\s,;=()]+";
 
         Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(query);
+        Matcher matcher = pattern.matcher(command);
 
         while (matcher.find()) {
             tokens.add(matcher.group());

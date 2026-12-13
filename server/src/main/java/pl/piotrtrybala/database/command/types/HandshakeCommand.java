@@ -10,11 +10,11 @@ public class HandshakeCommand implements Command {
 
     @Override
     public String toString() {
-        return "HandshakeQuery{}";
+        return "HandshakeCommand{}";
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.HANDSHAKE;
     }
 }

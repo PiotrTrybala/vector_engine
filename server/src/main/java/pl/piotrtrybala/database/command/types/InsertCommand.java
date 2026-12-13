@@ -18,12 +18,12 @@ public class InsertCommand implements Command {
     private final EmbeddingType type;
     private final byte[] data;
 
-    public InsertCommand(String query) throws CommandException {
-        List<String> parts = CommandUtils.preprocess(query);
+    public InsertCommand(String command) throws CommandException {
+        List<String> tokens = CommandUtils.preprocess(command);
 
-        this.collectionName = parts.get(COLLECTION_NAME_INDEX).trim();
-        this.type = EmbeddingType.valueOf(parts.get(TYPE_INDEX).trim().toUpperCase());
-        this.data = CommandUtils.parseEmbeddingData(parts);
+        this.collectionName = tokens.get(COLLECTION_NAME_INDEX).trim();
+        this.type = EmbeddingType.valueOf(tokens.get(TYPE_INDEX).trim().toUpperCase());
+        this.data = CommandUtils.parseEmbeddingData(tokens);
     }
 
     public String getCollectionName() {
@@ -48,7 +48,7 @@ public class InsertCommand implements Command {
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.INSERT;
     }
 }

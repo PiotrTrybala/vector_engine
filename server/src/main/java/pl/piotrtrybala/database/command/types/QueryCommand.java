@@ -11,7 +11,7 @@ public class QueryCommand implements Command {
     public QueryCommand(String command) {}
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.QUERY;
     }
 }

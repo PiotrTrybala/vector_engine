@@ -11,13 +11,13 @@ public class ShowCommand implements Command {
 
     private final UseTarget useTarget;
 
-    public ShowCommand(String query) {
-        List<String> parts = CommandUtils.preprocess(query);
+    public ShowCommand(String command) {
+        List<String> parts = CommandUtils.preprocess(command);
         this.useTarget = UseTarget.valueOf(parts.getLast());
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.SHOW;
     }
 

@@ -70,7 +70,7 @@ public class UpdateCommand implements Command {
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.UPDATE;
     }
 }

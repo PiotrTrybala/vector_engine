@@ -6,7 +6,7 @@ import java.util.List;
 
 public class CommandClassifier {
 
-    public static boolean isHandshakeQuery(String query) throws CommandException {
+    public static boolean isHandshakeCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return tokens.size() == 1 && Keyword.match(tokens.getFirst(), Keyword.HANDSHAKE);
     }
@@ -16,17 +16,17 @@ public class CommandClassifier {
         return tokens.size() == 2 && Keyword.match(tokens.getFirst(), Keyword.QUERY);
     }
 
-    public static boolean isAuthQuery(String query) throws CommandException {
+    public static boolean isAuthCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return tokens.size() == 3 && Keyword.match(tokens.getFirst(), Keyword.AUTH);
     }
 
-    public static boolean isCreateCollectionQuery(String query) throws CommandException {
+    public static boolean isCreateCollectionCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return tokens.size() == 3 && Keyword.match(tokens.getFirst(), Keyword.CREATE) && Keyword.match(tokens.get(1), Keyword.COLLECTION);
     }
 
-    public static boolean isInsertQuery(String query) throws CommandException {
+    public static boolean isInsertCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return tokens.size() == 8 && Keyword.match(tokens.getFirst(), Keyword.INSERT)
                 && Keyword.match(tokens.get(1), Keyword.INTO)
@@ -35,7 +35,7 @@ public class CommandClassifier {
                 && Keyword.match(tokens.get(7), Keyword.END);
     }
 
-    public static boolean isUpdateQuery(String query) throws CommandException {
+    public static boolean isUpdateCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
 
         return Keyword.match(tokens.getFirst(), Keyword.UPDATE) &&
@@ -43,7 +43,7 @@ public class CommandClassifier {
                 Keyword.match(tokens.get(4), Keyword.VALUE);
     }
 
-    public static boolean isSelectQuery(String query) throws CommandException {
+    public static boolean isSelectCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
 
         int selectIndex = CommandUtils.findKeywordIndex(tokens, Keyword.SELECT);
@@ -51,12 +51,12 @@ public class CommandClassifier {
         return selectIndex == 0 && tokens.size() >= 4;
     }
 
-    public static boolean isShowQuery(String query) throws CommandException {
+    public static boolean isShowCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return Keyword.match(tokens.getFirst(), Keyword.SHOW) && tokens.size() == 2;
     }
 
-    public static boolean isUseQuery(String query) throws CommandException {
+    public static boolean isUseCommand(String query) throws CommandException {
         List<String> tokens = CommandUtils.preprocess(query);
         return Keyword.match(tokens.getFirst(), Keyword.USE) && tokens.size() == 2;
     }

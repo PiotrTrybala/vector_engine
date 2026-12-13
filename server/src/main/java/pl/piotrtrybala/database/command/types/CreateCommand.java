@@ -10,8 +10,8 @@ public class CreateCommand implements Command {
 
     private final String name;
 
-    public CreateCommand(String query) {
-        List<String> parts = CommandUtils.preprocess(query);
+    public CreateCommand(String command) {
+        List<String> parts = CommandUtils.preprocess(command);
 
         this.name = parts.getLast().trim();
     }
@@ -22,13 +22,13 @@ public class CreateCommand implements Command {
 
     @Override
     public String toString() {
-        return "CreateCollectionQuery{" +
+        return "CreateCommand{" +
                 "name='" + name + '\'' +
                 '}';
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.CREATE_COLLECTION;
     }
 }

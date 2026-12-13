@@ -11,13 +11,13 @@ public class AuthCommand implements Command {
     private final String username;
     private final String password;
 
-    public AuthCommand(String query) {
-        List<String> parts = CommandUtils.preprocess(query);
+    public AuthCommand(String command) {
+        List<String> tokens = CommandUtils.preprocess(command);
 
         int USERNAME_INDEX = 1;
-        this.username = parts.get(USERNAME_INDEX).trim();
+        this.username = tokens.get(USERNAME_INDEX).trim();
         int PASSWORD_INDEX = 2;
-        this.password = parts.get(PASSWORD_INDEX).trim();
+        this.password = tokens.get(PASSWORD_INDEX).trim();
     }
 
     public AuthCommand(String username, String password) {
@@ -35,14 +35,14 @@ public class AuthCommand implements Command {
 
     @Override
     public String toString() {
-        return "AuthQuery{" +
+        return "AuthCommand{" +
                 "username='" + username + '\'' +
                 ", password='" + password + '\'' +
                 '}';
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.AUTH;
     }
 }

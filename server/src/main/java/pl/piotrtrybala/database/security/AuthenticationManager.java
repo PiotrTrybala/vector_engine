@@ -44,7 +44,7 @@ public class AuthenticationManager {
             if (user.isEmpty()) {
                 User rootUser = new User(
                         "root",
-                        config.rootPassword(),
+                        config.getRootPassword(),
                         true,
                         new GroupedPermissions("*")
                 );

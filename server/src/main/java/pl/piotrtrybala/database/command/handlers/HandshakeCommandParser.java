@@ -8,12 +8,12 @@ import pl.piotrtrybala.database.command.types.HandshakeCommand;
 
 public class HandshakeCommandParser implements CommandParser {
     @Override
-    public boolean canParse(String query) throws CommandException {
-        return CommandClassifier.isHandshakeQuery(query);
+    public boolean canParse(String command) throws CommandException {
+        return CommandClassifier.isHandshakeCommand(command);
     }
 
     @Override
-    public Command parse(String query) {
+    public Command parse(String command) {
         return new HandshakeCommand();
     }
 }

@@ -33,7 +33,7 @@ public class ExecutorImpl implements Executor<Result, Payload> {
                 }
                 return new Error(ExecutorError.INVALID_RESULT_TYPE);
             } catch (NoSuchMethodException | InstantiationException | IllegalAccessException e) {
-                LOGGER.error("error with dispatching {}: {}", command.getQueryType().toString(), e.getMessage());
+                LOGGER.error("error with dispatching {}: {}", command.getCommandType().toString(), e.getMessage());
                 return new Error(ExecutorError.INVALID_RESULT_TYPE);
             }
         }
@@ -62,9 +62,9 @@ public class ExecutorImpl implements Executor<Result, Payload> {
         LOGGER.info("processing query...");
         Command command = payload.getCommand();
 
-        LOGGER.info("dispatching {}", command.getQueryType().toString());
+        LOGGER.info("dispatching {}", command.getCommandType().toString());
 
-        Handler handler = this.queryHandlers.get(command.getQueryType());
+        Handler handler = this.queryHandlers.get(command.getCommandType());
         if (handler == null) {
             return null;
         }

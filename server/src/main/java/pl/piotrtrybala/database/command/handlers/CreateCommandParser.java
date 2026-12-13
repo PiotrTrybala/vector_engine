@@ -8,12 +8,12 @@ import pl.piotrtrybala.database.command.types.CreateCommand;
 
 public class CreateCommandParser implements CommandParser {
     @Override
-    public boolean canParse(String query) throws CommandException {
-        return CommandClassifier.isCreateCollectionQuery(query);
+    public boolean canParse(String command) throws CommandException {
+        return CommandClassifier.isCreateCollectionCommand(command);
     }
 
     @Override
-    public Command parse(String query) {
-        return new CreateCommand(query);
+    public Command parse(String command) {
+        return new CreateCommand(command);
     }
 }

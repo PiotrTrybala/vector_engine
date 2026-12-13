@@ -10,11 +10,9 @@ public class UseCommand implements Command {
 
     private final String collectionName;
 
-    public UseCommand(String query) {
-        List<String> parts = CommandUtils.preprocess(query);
-        this.collectionName = parts.getLast().trim();
-
-        System.out.println("collection name = " + collectionName);
+    public UseCommand(String command) {
+        List<String> tokens = CommandUtils.preprocess(command);
+        this.collectionName = tokens.getLast().trim();
     }
 
     public String getCollectionName() {
@@ -23,13 +21,13 @@ public class UseCommand implements Command {
 
     @Override
     public String toString() {
-        return "UseCollectionQuery{" +
+        return "UseCommand{" +
                 "collectionName='" + collectionName + '\'' +
                 '}';
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.USE_COLLECTION;
     }
 }

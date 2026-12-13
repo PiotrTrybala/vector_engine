@@ -9,12 +9,12 @@ import pl.piotrtrybala.database.command.types.AuthCommand;
 public class AuthCommandParser implements CommandParser {
 
     @Override
-    public boolean canParse(String query) throws CommandException {
-        return CommandClassifier.isAuthQuery(query);
+    public boolean canParse(String command) throws CommandException {
+        return CommandClassifier.isAuthCommand(command);
     }
 
     @Override
-    public Command parse(String query) {
-        return new AuthCommand(query);
+    public Command parse(String command) {
+        return new AuthCommand(command);
     }
 }

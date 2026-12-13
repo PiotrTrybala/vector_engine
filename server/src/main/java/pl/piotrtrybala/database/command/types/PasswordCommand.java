@@ -28,7 +28,7 @@ public class PasswordCommand implements Command {
     }
 
     @Override
-    public CommandType getQueryType() {
+    public CommandType getCommandType() {
         return CommandType.PASSWORD;
     }
 }

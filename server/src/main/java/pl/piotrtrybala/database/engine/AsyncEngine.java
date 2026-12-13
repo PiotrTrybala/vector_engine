@@ -6,7 +6,7 @@ import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
-import pl.piotrtrybala.database.command.impl.CommandParserImpl;
+import pl.piotrtrybala.database.command.CommandParserImpl;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;

@@ -1,7 +1,5 @@
-package pl.piotrtrybala.database.command.impl;
+package pl.piotrtrybala.database.command;
 
-import pl.piotrtrybala.database.command.Command;
-import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.handlers.*;
 
 import java.nio.CharBuffer;
@@ -10,10 +8,10 @@ import java.util.List;
 
 public class CommandParserImpl implements pl.piotrtrybala.database.command.CommandParser {
 
-    private final List<CommandParser> handlers;
+    private final List<pl.piotrtrybala.database.command.handlers.CommandParser> parsers;
 
     public CommandParserImpl() {
-        this.handlers = List.of(
+        this.parsers = List.of(
                 new AuthCommandParser(),
                 new CreateCommandParser(),
                 new HandshakeCommandParser(),
@@ -57,9 +55,9 @@ public class CommandParserImpl implements pl.piotrtrybala.database.command.Comma
         for (String rawCmd : rawCmds) {
             boolean matchedCmdHandler = false;
 
-            for (CommandParser handler : handlers) {
-                if (handler.canParse(rawCmd)) {
-                    cmds.add(handler.parse(rawCmd));
+            for (pl.piotrtrybala.database.command.handlers.CommandParser parser : parsers) {
+                if (parser.canParse(rawCmd)) {
+                    cmds.add(parser.parse(rawCmd));
                     matchedCmdHandler = true;
                     break;
                 }

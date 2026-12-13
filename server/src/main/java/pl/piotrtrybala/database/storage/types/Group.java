@@ -10,7 +10,7 @@ public class Group {
 
     private int id;
     private String name;
-    private IPermissions<String, String> permissions;
+    private final IPermissions<String, String> permissions;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 

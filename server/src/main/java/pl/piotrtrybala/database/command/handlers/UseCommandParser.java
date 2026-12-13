@@ -8,12 +8,12 @@ import pl.piotrtrybala.database.command.types.UseCommand;
 
 public class UseCommandParser implements CommandParser {
     @Override
-    public boolean canParse(String query) throws CommandException {
-        return CommandClassifier.isUseQuery(query);
+    public boolean canParse(String command) throws CommandException {
+        return CommandClassifier.isUseCommand(command);
     }
 
     @Override
-    public Command parse(String query) throws CommandException {
-        return new UseCommand(query);
+    public Command parse(String command) throws CommandException {
+        return new UseCommand(command);
     }
 }
