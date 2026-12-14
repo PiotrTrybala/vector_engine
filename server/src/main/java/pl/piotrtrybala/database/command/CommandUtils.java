@@ -125,9 +125,9 @@ public class CommandUtils {
         return metadata;
     }
 
-    public static SelectType parseSelectType(List<String> tokens) throws CommandException {
+    public static SelectType parseSelectType(List<Token> tokens) throws CommandException {
         try {
-            return SelectType.valueOf(tokens.get(1).toUpperCase().trim());
+            return SelectType.valueOf(tokens.get(1).getToken().toUpperCase().trim());
         } catch (Exception e) {
             throw new CommandException("invalid select type: " + tokens.get(1));
         }
@@ -175,18 +175,17 @@ public class CommandUtils {
         return tokens.get(fromKeywordIndex + 1).getToken().trim();
     }
 
-    public static List<String> retrieveExpressionTokens(List<String> tokens) throws CommandException {
-        List<String> exprTokens = new ArrayList<>();
-
+    public static List<Token> retrieveExpressionTokens(List<Token> tokens) throws CommandException {
+        List<Token> exprTokens = new ArrayList<>();
         boolean isWhereClause = false;
 
-        for (String token : tokens) {
-            if (Keyword.is(token, Keyword.WHERE)) {
+        for (Token token : tokens) {
+            if (token.isKeyword(Keyword.WHERE)) {
                 isWhereClause = true;
                 continue;
             }
 
-            if (Keyword.is(token, Keyword.LIMIT)) {
+            if (token.isKeyword(Keyword.LIMIT)) {
                 break;
             }
 
@@ -242,8 +241,8 @@ public class CommandUtils {
 
 
 
-    public static List<String> skipUntilKeyword(List<Token> tokens, Keyword keyword) {
-        List<String> output = new ArrayList<>();
+    public static List<Token> skipUntilKeyword(List<Token> tokens, Keyword keyword) {
+        List<Token> output = new ArrayList<>();
         boolean canAdd = false;
         for (Token s : tokens) {
             if (s.getToken().equals(keyword.getKeyword())) {
@@ -251,7 +250,7 @@ public class CommandUtils {
                 continue;
             }
 
-            if (canAdd) output.add(s.getToken());
+            if (canAdd) output.add(s);
         }
         return output;
     }

@@ -10,11 +10,10 @@ import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
-import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.executor.async.results.InsertResult;
 import pl.piotrtrybala.database.executor.async.results.ResultBuilder;
-import pl.piotrtrybala.database.executor.async.results.base.Status;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.security.middleware.Middleware;
 import pl.piotrtrybala.database.security.middleware.PermissionMiddleware;
@@ -46,19 +45,19 @@ public class InsertCommandHandler implements CommandHandler{
         try {
             embedder = EmbeddingManager.getInstance().getEmbedder(insertCommand.getType());
         } catch(EmbedderException e) {
-            return ("This datatype is not supported: " + insertCommand.getType().toString())::toCharArray;
+            return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.INVALID_DATATYPE);
         }
 
         Collection currentCollection = null;
         try {
             currentCollection = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
         } catch (ExecutorException e) {
-            throw new RuntimeException(e);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         if (currentCollection == null) {
             LOGGER.error("Could not find collection: {}", insertCommand.getCollectionName());
-            return ("Could not find this collection: " + insertCommand.getCollectionName())::toCharArray;
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         int id = -1;

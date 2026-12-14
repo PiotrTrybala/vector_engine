@@ -2,6 +2,7 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.async.EventRoute;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
@@ -10,10 +11,9 @@ import pl.piotrtrybala.database.command.CommandParserImpl;
 import pl.piotrtrybala.database.embeddings.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
+import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.executor.async.Payload;
-import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
-import pl.piotrtrybala.database.executor.async.results.base.Source;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -21,17 +21,13 @@ import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
 
     private static final Logger LOGGER = LogManager.getLogger(AsyncEngine.class.getName());
-
 
     private final EntrypointConfig.EngineConfig config;
     private ExecutorService workerPool;
@@ -127,7 +123,12 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
                 commands = parser.parse(source);
             } catch (CommandException e) {
                 LOGGER.error("failed to parse commands: {}", e.getMessage());
-                context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
+
+                ErrorResult result = new ErrorResult(Source.PARSER, Status.NOT_PARSED, Error.FAILED_TO_PARSE);
+                result.setData(new HashMap<>(Map.of(
+                        "message", e.getMessage()
+                )));
+                context.write(EmbeddingUtils.toBytes(result.getResult()));
                 context.flush();
                 buffer.clear();
                 return;
@@ -145,7 +146,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
                             char[] output = result.getResult();
                             context.write(EmbeddingUtils.toBytes(output));
                             context.flush();
-                            break;
+                            return;
                         }
 
                         char[] output = result.getResult();

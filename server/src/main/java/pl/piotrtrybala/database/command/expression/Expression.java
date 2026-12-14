@@ -1,5 +1,7 @@
 package pl.piotrtrybala.database.command.expression;
 
+import pl.piotrtrybala.database.command.tokenizer.Token;
+
 import java.util.List;
 
 public class Expression {
@@ -16,7 +18,7 @@ public class Expression {
         return root;
     }
 
-    public static Expression parse(List<String> tokens) throws ExpressionException {
+    public static Expression parse(List<Token> tokens) throws ExpressionException {
         if (tokens.isEmpty()) {
             return null;
         }

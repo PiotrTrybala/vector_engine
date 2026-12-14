@@ -11,7 +11,8 @@ public enum Status {
     NOT_UPDATED("not_updated"),
     NOT_IMPLEMENTED("not_implemented"),
     NOT_IN_SYNC("not_in_sync"),
-    NO_DATA("no_data");
+    NO_DATA("no_data"),
+    NOT_PARSED("not_parsed");
 
     private final String status;
 

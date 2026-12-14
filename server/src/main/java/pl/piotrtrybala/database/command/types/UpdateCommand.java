@@ -7,6 +7,7 @@ import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.enums.Keyword;
 import pl.piotrtrybala.database.command.enums.UpdateEntityType;
 import pl.piotrtrybala.database.command.expression.Expression;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -23,20 +24,18 @@ public class UpdateCommand implements Command {
 
     private Expression where = null;
 
-    public UpdateCommand(String query) throws CommandException {
-        List<String> parts = CommandUtils.preprocess(query);
+    public UpdateCommand(List<Token> tokens) throws CommandException {
+        this.collectionName = tokens.get(1).getToken().trim();
 
-        this.collectionName = parts.get(1).trim();
-
-        this.type = UpdateEntityType.valueOf(parts.get(3).toUpperCase());
+        this.type = UpdateEntityType.valueOf(tokens.get(3).getToken().toUpperCase());
 
         if (this.type == UpdateEntityType.EMBEDDING) {
-            this.data = CommandUtils.parseEmbeddingData(parts);
+            this.data = CommandUtils.parseEmbeddingData(tokens);
         } else if (this.type == UpdateEntityType.METADATA){
-            this.metadata = CommandUtils.parseMetadata(parts);
+            this.metadata = CommandUtils.parseMetadata(tokens);
         }
 
-        this.where = Expression.parse(CommandUtils.skipUntilKeyword(parts, Keyword.WHERE));
+        this.where = Expression.parse(CommandUtils.skipUntilKeyword(tokens, Keyword.WHERE));
     }
 
     public String getCollectionName() {

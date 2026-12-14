@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.command.types;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.List;
 
@@ -10,9 +11,8 @@ public class UseCommand implements Command {
 
     private final String collectionName;
 
-    public UseCommand(String command) {
-        List<String> tokens = CommandUtils.preprocess(command);
-        this.collectionName = tokens.getLast().trim();
+    public UseCommand(List<Token> tokens) {
+        this.collectionName = tokens.getLast().getToken().trim();
     }
 
     public String getCollectionName() {

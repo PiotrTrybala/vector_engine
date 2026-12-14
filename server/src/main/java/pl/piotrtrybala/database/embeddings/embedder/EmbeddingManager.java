@@ -26,15 +26,15 @@ public class EmbeddingManager {
         this.config = config;
         this.embedders = new HashMap<>();
         this.embedders.put(EmbeddingType.TEXT, new TestEmbedder(
-                config.embeddingSize()
+                config.getEmbeddingDimensions()
         ));
 
         try {
-            LOGGER.info("loading index from {}", config.embeddingsIndexPath());
-            this.index = EmbeddingIndexImpl.load(config.embeddingsIndexPath(), config.embeddingSize());
+            LOGGER.info("loading index from {}", config.getEmbeddingsIndexPath());
+            this.index = EmbeddingIndexImpl.load(config.getEmbeddingsIndexPath(), config.getEmbeddingDimensions());
         } catch (Exception e) {
             LOGGER.info("no index found. Creating new instance");
-            this.index = new EmbeddingIndexImpl(config.maxIndexElementCount(), config.embeddingSize(), 16, 20);
+            this.index = new EmbeddingIndexImpl(config.getMaxIndexElementCount(), config.getEmbeddingDimensions(), 16, 20);
         }
     }
 
@@ -51,7 +51,7 @@ public class EmbeddingManager {
         }
 
         try {
-            instance.index.save(instance.config.embeddingsIndexPath());
+            instance.index.save(instance.config.getEmbeddingsIndexPath());
         } catch (Exception e) {
             throw new IllegalStateException("could not save index", e);
         }

@@ -1,6 +1,7 @@
 package pl.piotrtrybala.database.command.expression;
 
 import pl.piotrtrybala.database.command.enums.ConditionType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -55,16 +56,49 @@ public class ExpressionUtils {
             }
         }
 
-        return null;
+        return tryParseFloatArray(trimmed);
     }
 
-    public static List<List<String>> splitExpression(List<String> tokens) {
-        List<List<String>> segments = new ArrayList<>();
-        List<String> tmp = new ArrayList<>();
-        for (String token : tokens) {
-            if (ConditionType.is(token, ConditionType.OR) || ConditionType.is(token, ConditionType.AND)) {
+    private static float[] tryParseFloatArray(String trimmed) {
+        String candidate = trimmed;
+        if (candidate.startsWith("[") && candidate.endsWith("]")) {
+            candidate = candidate.substring(1, candidate.length() - 1).trim();
+            if (candidate.isEmpty()) {
+                return new float[0];
+            }
+        }
+
+        if (!candidate.contains(",")) {
+            return null;
+        }
+
+        String[] parts = candidate.split(",", -1);
+        float[] result = new float[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i].trim();
+            if (part.isEmpty()) {
+                return null;
+            }
+            try {
+                float value = Float.parseFloat(part);
+                if (!Float.isFinite(value)) {
+                    return null;
+                }
+                result[i] = value;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return result;
+    }
+
+    public static List<List<Token>> splitExpression(List<Token> tokens) {
+        List<List<Token>> segments = new ArrayList<>();
+        List<Token> tmp = new ArrayList<>();
+        for (Token token : tokens) {
+            if (ConditionType.is(token.getToken(), ConditionType.OR) || ConditionType.is(token.getToken(), ConditionType.AND)) {
                 segments.add(new ArrayList<>(tmp));
-                segments.add(new ArrayList<>(Collections.singleton(token.toUpperCase())));
+                segments.add(new ArrayList<>(Collections.singleton(token)));
                 tmp.clear();
             } else {
                 tmp.add(token);

@@ -14,7 +14,9 @@ public enum Error {
     NOT_IMPLEMENTED("feature is not implemented"),
     NOT_IN_SYNC("index is not synchronized"),
     NOT_SUPPORTED("action is not supported"),
-    EMBEDDINGS_NOT_FOUND("embeddings could not be found"),;
+    EMBEDDINGS_NOT_FOUND("embeddings could not be found"),
+    FAILED_TO_PARSE("failed to parse commands"),
+    INVALID_DATATYPE("invalid datatype"),;
 
     private final String message;
 

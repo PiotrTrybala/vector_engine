@@ -6,6 +6,7 @@ import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +20,7 @@ public class SelectCommand implements Command {
     private final int limit;
     private final int offset;
 
-    public SelectCommand(String command) throws CommandException {
-        List<String> tokens = CommandUtils.preprocess(command);
+    public SelectCommand(List<Token> tokens) throws CommandException {
 
         this.type = CommandUtils.parseSelectType(tokens);
 

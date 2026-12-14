@@ -11,16 +11,6 @@ import java.util.List;
 
 public class InsertCommandParser implements CommandParser {
     @Override
-    public boolean canParse(String command) throws CommandException {
-        return CommandClassifierImpl.isInsertCommand(command);
-    }
-
-    @Override
-    public Command parse(String command) throws CommandException {
-        return new InsertCommand(command);
-    }
-
-    @Override
     public boolean canParse(List<Token> tokens) throws CommandException {
         return CommandClassifier.getInstance().isInsertCommand(tokens);
     }

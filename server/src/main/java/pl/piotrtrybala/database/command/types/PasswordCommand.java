@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.command.types;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.List;
 
@@ -10,10 +11,9 @@ public class PasswordCommand implements Command {
 
     private final String password;
 
-    public PasswordCommand(String command) {
-        List<String> tokens = CommandUtils.preprocess(command);
+    public PasswordCommand(List<Token> tokens) {
 
-        this.password = tokens.get(1).trim();
+        this.password = tokens.get(1).getToken().trim();
     }
 
     public String getPassword() {

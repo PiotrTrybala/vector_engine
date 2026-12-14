@@ -41,7 +41,7 @@ public class Tokenizer {
         }
 
         Optional<Keyword> matchedKeyword = findKeyword(raw);
-        return matchedKeyword.map(keyword -> new Token(raw, Token.TokenType.KEYWORD, keyword)).orElseThrow(() -> new CommandException("unknown keyword: " + raw));
+        return matchedKeyword.map(keyword -> new Token(raw, Token.TokenType.KEYWORD, keyword)).orElse(new Token(raw, Token.TokenType.VALUE, null));
     }
 
     public static Optional<Keyword> findKeyword(String source) {

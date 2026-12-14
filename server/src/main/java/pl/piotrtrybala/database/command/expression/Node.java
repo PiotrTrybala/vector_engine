@@ -2,6 +2,7 @@ package pl.piotrtrybala.database.command.expression;
 
 import pl.piotrtrybala.database.command.enums.ConditionType;
 import pl.piotrtrybala.database.command.enums.OperatorType;
+import pl.piotrtrybala.database.command.tokenizer.Token;
 
 import java.util.List;
 
@@ -91,26 +92,26 @@ public class Node {
                 '}';
     }
 
-    public static Node parse(List<String> tokens) throws ExpressionException {
+    public static Node parse(List<Token> tokens) throws ExpressionException {
 
-        List<List<String>> segments = ExpressionUtils.splitExpression(tokens);
+        List<List<Token>> segments = ExpressionUtils.splitExpression(tokens);
 
         Node node = new Node();
         if (segments.size() == 3) {
             node.left = Node.parse(segments.getFirst());
-            node.condition = ConditionType.valueOf(segments.get(1).getFirst().toUpperCase());
+            node.condition = ConditionType.valueOf(segments.get(1).getFirst().getToken().toUpperCase());
             node.right = Node.parse(segments.getLast());
         } else if (segments.size() == 2 || segments.size() > 3) {
             throw new ExpressionException("invalid expression: too much segments");
         } else {
-            List<String> expression = segments.getFirst();
+            List<Token> expression = segments.getFirst();
             if (expression.size() != 3) {
-                throw new ExpressionException("invalid expression: " + String.join(" ", expression));
+                throw new ExpressionException("invalid expression: " + String.join(" ", expression.stream().map(Token::getToken).toList()));
             }
 
-            String key = expression.getFirst().trim();
-            OperatorType operator = OperatorType.fromString(expression.get(1));
-            Object value = ExpressionUtils.parseValue(expression.getLast());
+            String key = expression.getFirst().getToken().trim();
+            OperatorType operator = OperatorType.fromString(expression.get(1).getToken());
+            Object value = ExpressionUtils.parseValue(expression.getLast().getToken());
 
             node.value = new Value(key, operator, value);
         }

@@ -62,7 +62,7 @@ public class CommandParserImpl implements pl.piotrtrybala.database.command.Comma
             List<Token> tokens = tokenizer.tokenize(rawCmd);
             for (pl.piotrtrybala.database.command.handlers.CommandParser parser : parsers) {
                 if (parser.canParse(tokens)) {
-                    cmds.add(parser.parse(rawCmd));
+                    cmds.add(parser.parse(tokens));
                     matchedCmdHandler = true;
                     break;
                 }
