@@ -45,6 +45,7 @@ public class SelectCommandHandler implements CommandHandler {
 
         SelectCommand selectCommand = (SelectCommand) command;
 
+        SelectType selectType = selectCommand.getType();
         Expression where = selectCommand.getWhere();
 
         int limit = selectCommand.getLimit();
@@ -63,7 +64,6 @@ public class SelectCommandHandler implements CommandHandler {
 
         if (where == null) {
             LOGGER.info("select without where clause");
-            SelectType selectType = selectCommand.getType();
 
             List<Embedding> embeddings;
             try {
@@ -73,35 +73,10 @@ public class SelectCommandHandler implements CommandHandler {
                         offset
                 );
                 LOGGER.info("retrieved list of {} embeddings", embeddings.size());
+                return new SelectResult(selectType, selectCommand, embeddings);
             } catch (RepositoryException e) {
                 LOGGER.error("could not retrieve embeddings: {}", e.getMessage());
                 return new ErrorResult(Source.QUERY, Status.NO_DATA, Error.EMBEDDINGS_NOT_FOUND);
-            }
-
-            if (selectType == SelectType.ALL) {
-                // implement select all operation
-                return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_IMPLEMENTED);
-            } else if (selectType == SelectType.METADATA) {
-                List<String> keys = selectCommand.getMetadata();
-                List<HashMap<String, Object>> metadataList = null;
-                try {
-                    metadataList = ExecutorUtils.selectMetadataFromEmbeddings(
-                            embeddings,
-                            keys,
-                            true
-                    );
-                } catch (ExecutorException e) {
-                    return new ErrorResult(Source.QUERY, Status.NO_DATA, Error.EMBEDDINGS_NOT_FOUND);
-                }
-
-                SelectResult result = new SelectResult(metadataList, null);
-                result.setStatus(Status.OK);
-                return result;
-            } else if (selectType == SelectType.TEXT) {
-                List<HashMap<String, Object>> embeddingsText = ExecutorUtils.selectEmbeddingsText(embeddings);
-                SelectResult result = new SelectResult(embeddingsText, null);
-                result.setStatus(Status.OK);
-                return result;
             }
         } else {
             LOGGER.info("select with where clause");
@@ -122,15 +97,13 @@ public class SelectCommandHandler implements CommandHandler {
                     }
                 }
 
-                SelectResult result = new SelectResult(null, embeddings);
+                SelectResult result = new SelectResult(selectType, selectCommand, embeddings);
                 result.setStatus(Status.OK);
                 return result;
             } else {
                 return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_SUPPORTED);
             }
         }
-
-        return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_SUPPORTED);
     }
 
     @Override

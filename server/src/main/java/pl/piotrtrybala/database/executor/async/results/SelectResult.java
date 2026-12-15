@@ -1,10 +1,13 @@
 package pl.piotrtrybala.database.executor.async.results;
 
 import com.google.gson.Gson;
-import pl.piotrtrybala.database.executor.async.results.base.AsyncResult;
-import pl.piotrtrybala.database.executor.async.results.base.BaseResult;
-import pl.piotrtrybala.database.executor.async.results.base.Source;
-import pl.piotrtrybala.database.executor.async.results.base.Status;
+import com.google.gson.JsonElement;
+import pl.piotrtrybala.database.command.enums.SelectType;
+import pl.piotrtrybala.database.command.types.SelectCommand;
+import pl.piotrtrybala.database.executor.ExecutorException;
+import pl.piotrtrybala.database.executor.ExecutorUtils;
+import pl.piotrtrybala.database.executor.async.results.base.*;
+import pl.piotrtrybala.database.executor.async.results.base.Error;
 import pl.piotrtrybala.database.storage.types.Embedding;
 
 import java.util.ArrayList;
@@ -14,55 +17,86 @@ import java.util.Map;
 
 public class SelectResult extends BaseResult implements AsyncResult {
 
-    private List<HashMap<String, Object>> embeddingMetadata;
     private List<Embedding> embeddings;
+    private SelectCommand command;
+    private SelectType type;
 
-    public SelectResult(List<HashMap<String, Object>> embeddingMetadata, List<Embedding> embeddings) {
+    public SelectResult(SelectType type, SelectCommand command, List<Embedding> embeddings) {
         super(Source.QUERY);
-        this.embeddingMetadata = embeddingMetadata;
+        this.type = type;
         this.embeddings = embeddings;
+        this.command = command;
     }
 
     @Override
     public char[] getResult() {
+        switch (type) {
+            case METADATA -> {
 
-        if (embeddingMetadata != null) {
-            return ResultBuilder.newBuilder()
-                    .status(status)
-                    .error(error)
-                    .data(new HashMap<>(Map.of(
-                            "embeddings", embeddingMetadata
-                    )))
-                    .build()
-                    .toCharArray();
-        }
+                List<String> metadataKeys = command.getMetadata();
+                List<HashMap<String, Object>> metadataList = new ArrayList<>();
+                try {
+                    metadataList = ExecutorUtils.selectMetadataFromEmbeddings(
+                            embeddings,
+                            metadataKeys,
+                            true
+                    );
+                } catch (ExecutorException e) {
+                    return new ErrorResult(Source.QUERY, Status.NO_DATA, Error.EMBEDDINGS_NOT_FOUND).getResult();
+                }
 
-        if (embeddings != null) {
-            List<HashMap<String, Object>> response = new ArrayList<>();
-            for (Embedding embedding : embeddings) {
-                HashMap<String, Object> emb = new HashMap<>();
-                emb.put("id", embedding.getId());
-                emb.put("text", new String(embedding.getContent()));
-                response.add(emb);
+                return ResultBuilder.newBuilder()
+                        .status(status)
+                        .error(error)
+                        .data(new HashMap<>(Map.of(
+                                "embeddings", metadataList
+                        )))
+                        .build()
+                        .toCharArray();
             }
-            return ResultBuilder.newBuilder()
-                    .status(status)
-                    .error(error)
-                    .data(new HashMap<>(Map.of(
-                            "embeddings", response
-                    )))
-                    .build()
-                    .toCharArray();
+            case TEXT -> {
+                List<HashMap<String, Object>> embeddingsTextList = ExecutorUtils.selectEmbeddingsText(embeddings);
+                for (Embedding embedding : embeddings) {
+                    HashMap<String, Object> embeddingsText = new HashMap<>();
+                    embeddingsText.put("id", embedding.getId());
+                    embeddingsText.put("text", new String(embedding.getContent()));
+                    embeddingsTextList.add(embeddingsText);
+                }
+                return ResultBuilder.newBuilder()
+                        .status(status)
+                        .error(error)
+                        .data(new HashMap<>(Map.of(
+                                "embeddings", embeddingsTextList
+                        )))
+                        .build()
+                        .toCharArray();
+            }
+            case IMAGE -> {
+                ErrorResult result = new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.NOT_IMPLEMENTED);
+                return result.getResult();
+            }
+            case ALL -> {
+                List<HashMap<String, Object>> embeddingsList = new ArrayList<>();
+                for (Embedding embedding : embeddings) {
+                    HashMap<String, Object> embeddingsMetadata = new HashMap<>();
+                    embeddingsMetadata.put("id", embedding.getId());
+                    embeddingsMetadata.put("content", embedding.getContent());
+                    embeddingsMetadata.put("metadata", embedding.getMetadata());
+                    embeddingsList.add(embeddingsMetadata);
+                }
+
+                return ResultBuilder.newBuilder()
+                        .status(status)
+                        .error(error)
+                        .data(new HashMap<>(Map.of(
+                                "embeddings", embeddingsList
+                        )))
+                        .build()
+                        .toCharArray();
+            }
+            default -> {
+                return new char[0];
+            }
         }
-
-
-
-        return ResultBuilder.newBuilder()
-                .status(Status.OK)
-                .data(new HashMap<>(Map.of(
-                        "embeddings", List.of()
-                )))
-                .build()
-                .toCharArray();
     }
 }
