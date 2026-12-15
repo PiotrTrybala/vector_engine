@@ -100,16 +100,19 @@ public class EntrypointConfig {
     public static final boolean DEFAULT_SNAPSHOT = false;
     public static final int DEFAULT_INDEX_SNAPSHOT_INTERVAL = 3600; // sec
     public static final int DEFAULT_DB_SNAPSHOT_INTERVAL = 3600;
+    public static final String DEFAULT_SNAPSHOT_DIR = "./snapshots";
 
     public static class SnapshotConfig {
         private boolean snapshot;
         private int indexSnapshotInterval;
         private int dbSnapshotInterval;
+        private String snapshotDir;
 
         public SnapshotConfig() {
             this.snapshot = DEFAULT_SNAPSHOT;
             this.indexSnapshotInterval = DEFAULT_INDEX_SNAPSHOT_INTERVAL;
             this.dbSnapshotInterval = DEFAULT_DB_SNAPSHOT_INTERVAL;
+            this.snapshotDir = DEFAULT_SNAPSHOT_DIR;
         }
 
         public boolean isSnapshot() {
@@ -134,6 +137,14 @@ public class EntrypointConfig {
 
         public void setDbSnapshotInterval(int dbSnapshotInterval) {
             this.dbSnapshotInterval = dbSnapshotInterval;
+        }
+
+        public String getSnapshotDir() {
+            return snapshotDir;
+        }
+
+        public void setSnapshotDir(String snapshotDir) {
+            this.snapshotDir = snapshotDir;
         }
 
         public SnapshotConfig(boolean snapshot, int indexSnapshotInterval, int dbSnapshotInterval) {
