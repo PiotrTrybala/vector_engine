@@ -97,6 +97,52 @@ public class EntrypointConfig {
         }
     }
 
+    public static final boolean DEFAULT_SNAPSHOT = false;
+    public static final int DEFAULT_INDEX_SNAPSHOT_INTERVAL = 3600; // sec
+    public static final int DEFAULT_DB_SNAPSHOT_INTERVAL = 3600;
+
+    public static class SnapshotConfig {
+        private boolean snapshot;
+        private int indexSnapshotInterval;
+        private int dbSnapshotInterval;
+
+        public SnapshotConfig() {
+            this.snapshot = DEFAULT_SNAPSHOT;
+            this.indexSnapshotInterval = DEFAULT_INDEX_SNAPSHOT_INTERVAL;
+            this.dbSnapshotInterval = DEFAULT_DB_SNAPSHOT_INTERVAL;
+        }
+
+        public boolean isSnapshot() {
+            return snapshot;
+        }
+
+        public void setSnapshot(boolean snapshot) {
+            this.snapshot = snapshot;
+        }
+
+        public int getIndexSnapshotInterval() {
+            return indexSnapshotInterval;
+        }
+
+        public void setIndexSnapshotInterval(int indexSnapshotInterval) {
+            this.indexSnapshotInterval = indexSnapshotInterval;
+        }
+
+        public int getDbSnapshotInterval() {
+            return dbSnapshotInterval;
+        }
+
+        public void setDbSnapshotInterval(int dbSnapshotInterval) {
+            this.dbSnapshotInterval = dbSnapshotInterval;
+        }
+
+        public SnapshotConfig(boolean snapshot, int indexSnapshotInterval, int dbSnapshotInterval) {
+            this.snapshot = snapshot;
+            this.indexSnapshotInterval = indexSnapshotInterval;
+            this.dbSnapshotInterval = dbSnapshotInterval;
+        }
+    }
+
     public static final int DEFAULT_EMBEDDING_DIMENSIONS = 4; // dev config
     public static final int DEFAULT_MAX_WRITE_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_CHUNK_BUFFER_SIZE = 4096;
@@ -109,8 +155,8 @@ public class EntrypointConfig {
         private int embeddingDimensions;
         private int maxWriteBufferSize;
         private int maxChunkBufferSize;
-        private int maxIndexElementCount;
-        private String embeddingsIndexPath;
+        private final int maxIndexElementCount;
+        private final String embeddingsIndexPath;
 
         public EmbedderConfig() {
             this.embeddingDimensions = DEFAULT_EMBEDDING_DIMENSIONS;
@@ -155,11 +201,13 @@ public class EntrypointConfig {
 
     private final AuthConfig authConfig;
     private final EngineConfig engineConfig;
+    private final SnapshotConfig snapshotConfig;
     private final EmbedderConfig embedderConfig;
 
     public EntrypointConfig() {
         this.authConfig = new AuthConfig();
         this.engineConfig = new EngineConfig();
+        this.snapshotConfig = new SnapshotConfig();
         this.embedderConfig = new EmbedderConfig();
     }
 
@@ -168,6 +216,12 @@ public class EntrypointConfig {
         public int idleTimeout;
         public int maxCommandBufferSize;
         public int workers;
+    }
+
+    private static class Snapshot {
+        public boolean snapshot;
+        public int indexSnapshotInterval;
+        public int dbSnapshotInterval;
     }
 
     private static class Auth {
@@ -188,6 +242,7 @@ public class EntrypointConfig {
 
         try {
             Engine engine = toml.getTable("engine").to(Engine.class);
+            Snapshot snapshot = toml.getTable("snapshot").to(Snapshot.class);
             Auth auth = toml.getTable("auth").to(Auth.class);
             Embedder embedder = toml.getTable("embedder").to(Embedder.class);
 
@@ -196,6 +251,11 @@ public class EntrypointConfig {
             this.engineConfig.setIdleTimeout(engine.idleTimeout);
             this.engineConfig.setMaxCommandBufferSize(engine.maxCommandBufferSize);
             this.engineConfig.setWorkers(engine.workers);
+
+            this.snapshotConfig = new SnapshotConfig();
+            this.snapshotConfig.setSnapshot(snapshot.snapshot);
+            this.snapshotConfig.setIndexSnapshotInterval(snapshot.indexSnapshotInterval);
+            this.snapshotConfig.setDbSnapshotInterval(snapshot.dbSnapshotInterval);
 
             this.authConfig = new AuthConfig();
             this.authConfig.setUsername(auth.username);

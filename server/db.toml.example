@@ -4,6 +4,11 @@ idleTimeout=10
 maxCommandBufferSize=32768
 workers=10
 
+[snapshot]
+snapshot=true
+index_snapshot_interval=3600
+db_snapshot_interval=3600
+
 [auth]
 rootPassword="root"
 username="admin"
