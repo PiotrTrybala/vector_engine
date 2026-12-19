@@ -7,5 +7,4 @@ public interface Command {
     boolean isMutating();
 
     byte[] serialize();
-    Command deserialize(byte[] bytes);
 }

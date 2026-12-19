@@ -92,6 +92,8 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
     @Override
     public void replay(long seq, byte[] command) {
 
+
+
     }
 
     private void accept(Selector selector, ServerSocketChannel serverChannel) throws IOException {
@@ -144,7 +146,9 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
             workerPool.submit(() -> {
                 try {
                     for (Command command : finalCommands) {
-                        Entrypoint.getInstance().getWal().append(command.serialize()).join();
+                        if (command.isMutating()) {
+                            Entrypoint.getInstance().getWal().append(command.serialize()).join();
+                        }
                         AsyncResult result = this.executor.execute(new Payload(context, command));
                         BaseResult baseResult = (BaseResult) result;
 

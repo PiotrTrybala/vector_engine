@@ -70,15 +70,12 @@ public class AuthCommand implements Command {
         return buffer.array();
     }
 
-    @Override
-    public Command deserialize(byte[] bytes) {
+    public static Command deserialize(byte[] bytes) {
         if (bytes == null) {
             throw new NullPointerException("bytes must not be null");
         }
 
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
-
-
 
         String parsedUser = CommandUtils.readString(buffer, "username");
         String parsedCommand = CommandUtils.readString(buffer, "password");

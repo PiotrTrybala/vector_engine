@@ -33,8 +33,7 @@ public class HandshakeCommand implements Command {
         return new byte[0];
     }
 
-    @Override
-    public Command deserialize(byte[] bytes) {
+    public static Command deserialize(byte[] bytes) {
         return new HandshakeCommand();
     }
 }

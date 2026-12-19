@@ -152,8 +152,71 @@ public class SelectCommand implements Command {
         return buffer.array();
     }
 
-    @Override
-    public Command deserialize(byte[] bytes) {
-        return null;
+    public static Command deserialize(byte[] bytes) {
+        if (bytes == null) {
+            throw new IllegalArgumentException("Serialized SelectCommand bytes cannot be null");
+        }
+
+        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+
+        int typeLength = readLength(buffer, "SelectType");
+        byte[] typeBytes = new byte[typeLength];
+        buffer.get(typeBytes);
+        SelectType type = SelectType.valueOf(new String(typeBytes, StandardCharsets.UTF_8));
+
+        int metaCount = readLength(buffer, "metadata count");
+        List<String> metadata = new ArrayList<>(metaCount);
+        for (int i = 0; i < metaCount; i++) {
+            int entryLength = readLength(buffer, "metadata entry");
+            byte[] entryBytes = new byte[entryLength];
+            buffer.get(entryBytes);
+            metadata.add(new String(entryBytes, StandardCharsets.UTF_8));
+        }
+
+        int collectionLength = readLength(buffer, "collectionName");
+        byte[] collectionBytes = new byte[collectionLength];
+        buffer.get(collectionBytes);
+        String collectionName = new String(collectionBytes, StandardCharsets.UTF_8);
+
+        if (buffer.remaining() < 1) {
+            throw new IllegalArgumentException("Truncated SelectCommand: missing WHERE presence flag");
+        }
+        byte whereFlag = buffer.get();
+        Expression where = null;
+        if (whereFlag == 1) {
+            int whereLength = readLength(buffer, "where");
+            byte[] whereBytes = new byte[whereLength];
+            buffer.get(whereBytes);
+            where = Expression.deserialize(whereBytes);
+        } else if (whereFlag != 0) {
+            throw new IllegalArgumentException("Invalid WHERE presence flag: " + whereFlag);
+        }
+
+        if (buffer.remaining() < Integer.BYTES * 2) {
+            throw new IllegalArgumentException("Truncated SelectCommand: missing limit/offset");
+        }
+        int limit = buffer.getInt();
+        int offset = buffer.getInt();
+
+        if (buffer.hasRemaining()) {
+            throw new IllegalArgumentException(
+                    "Trailing bytes in SelectCommand payload: " + buffer.remaining()
+            );
+        }
+
+        return new SelectCommand(type, metadata, collectionName, where, limit, offset);
+    }
+
+    private static int readLength(ByteBuffer buffer, String fieldName) {
+        if (buffer.remaining() < Integer.BYTES) {
+            throw new IllegalArgumentException("Truncated SelectCommand: missing length for " + fieldName);
+        }
+        int length = buffer.getInt();
+        if (length < 0 || length > buffer.remaining()) {
+            throw new IllegalArgumentException(
+                    "Invalid length " + length + " for " + fieldName + " (remaining=" + buffer.remaining() + ")"
+            );
+        }
+        return length;
     }
 }

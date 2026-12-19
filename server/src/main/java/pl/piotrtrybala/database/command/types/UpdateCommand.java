@@ -167,8 +167,7 @@ public class UpdateCommand implements Command {
         return buffer.array();
     }
 
-    @Override
-    public Command deserialize(byte[] bytes) {
+    public static Command deserialize(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes must not be null");
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
 
