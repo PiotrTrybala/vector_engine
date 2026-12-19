@@ -8,6 +8,8 @@ import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +39,15 @@ public class SelectCommand implements Command {
         this.limit = CommandUtils.parseLimit(tokens);
 
         this.offset = CommandUtils.parseOffset(tokens);
+    }
+
+    public SelectCommand(SelectType type, List<String> metadata, String collectionName, Expression where, int limit, int offset) {
+        this.type = type;
+        this.metadata = metadata;
+        this.collectionName = collectionName;
+        this.where = where;
+        this.limit = limit;
+        this.offset = offset;
     }
 
     public SelectType getType() {
@@ -78,5 +89,66 @@ public class SelectCommand implements Command {
     @Override
     public CommandType getCommandType() {
         return CommandType.SELECT;
+    }
+
+    @Override
+    public byte[] serialize() {
+        byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);
+        List<String> metaList = metadata != null ? metadata : List.of();
+        byte[][] metaBytes = new byte[metaList.size()][];
+        int metaTotalLength = Integer.BYTES;
+        for (int i = 0; i < metaList.size(); i++) {
+            byte[] entry = metaList.get(i).getBytes(StandardCharsets.UTF_8);
+            metaBytes[i] = entry;
+            metaTotalLength += Integer.BYTES + entry.length;
+        }
+
+        byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);
+
+        byte[] whereBytes = null;
+        int whereSectionLength = 1; // presence flag: 0 = null, 1 = present
+        if (where != null) {
+            whereBytes = where.serialize(); // or Expression codec helper
+            whereSectionLength += Integer.BYTES + whereBytes.length;
+        }
+
+        int totalLength = (Integer.BYTES + typeBytes.length)
+                + metaTotalLength
+                + (Integer.BYTES + collectionBytes.length)
+                + whereSectionLength
+                + Integer.BYTES // limit
+                + Integer.BYTES; // offset
+
+        ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+
+        buffer.putInt(typeBytes.length);
+        buffer.put(typeBytes);
+
+        buffer.putInt(metaBytes.length);
+        for (byte[] entry : metaBytes) {
+            buffer.putInt(entry.length);
+            buffer.put(entry);
+        }
+
+        buffer.putInt(collectionBytes.length);
+        buffer.put(collectionBytes);
+
+        if (whereBytes == null) {
+            buffer.put((byte) 0);
+        } else {
+            buffer.put((byte) 1);
+            buffer.putInt(whereBytes.length);
+            buffer.put(whereBytes);
+        }
+
+        buffer.putInt(limit);
+        buffer.putInt(offset);
+
+        return buffer.array();
+    }
+
+    @Override
+    public Command deserialize(byte[] bytes) {
+        return null;
     }
 }

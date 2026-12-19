@@ -5,6 +5,7 @@ import pl.piotrtrybala.database.command.enums.MetadataValueType;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -277,5 +278,22 @@ public class CommandUtils {
             }
         }
         return -1;
+    }
+
+    public static String readString(ByteBuffer buffer, String field) {
+
+        if (buffer.remaining() < Integer.BYTES) {
+            throw new IllegalArgumentException("Truncated length prefix for: " + field);
+        }
+
+        int length = buffer.getInt();
+        if (length < 0 || length > buffer.remaining()) {
+            throw new IllegalArgumentException("invalid byte length for " + field + ": " + length);
+        }
+
+        byte[] valueBytes = new byte[length];
+        buffer.get(valueBytes);
+        return new String(valueBytes, StandardCharsets.UTF_8);
+
     }
 }

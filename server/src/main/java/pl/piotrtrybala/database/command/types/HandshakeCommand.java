@@ -11,6 +11,8 @@ public class HandshakeCommand implements Command {
 
     public HandshakeCommand(List<Token> tokens) {}
 
+    public HandshakeCommand() {}
+
     @Override
     public String toString() {
         return "HandshakeCommand{}";
@@ -19,5 +21,15 @@ public class HandshakeCommand implements Command {
     @Override
     public CommandType getCommandType() {
         return CommandType.HANDSHAKE;
+    }
+
+    @Override
+    public byte[] serialize() {
+        return new byte[0];
+    }
+
+    @Override
+    public Command deserialize(byte[] bytes) {
+        return new HandshakeCommand();
     }
 }

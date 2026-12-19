@@ -5,7 +5,10 @@ import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 
 public class QueryCommand implements Command {
 
@@ -15,6 +18,10 @@ public class QueryCommand implements Command {
         this.sessionToken = tokens.getLast().getToken().trim();
     }
 
+    public QueryCommand(String sessionToken) {
+        this.sessionToken = sessionToken;
+    }
+
     public String getSessionToken() {
         return sessionToken;
     }
@@ -22,5 +29,32 @@ public class QueryCommand implements Command {
     @Override
     public CommandType getCommandType() {
         return CommandType.QUERY;
+    }
+
+    @Override
+    public byte[] serialize() {
+        String tokenValue = sessionToken != null ? sessionToken : "";
+        byte[] tokenBytes = tokenValue.getBytes(StandardCharsets.UTF_8);
+
+        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + tokenBytes.length);
+        buffer.putInt(tokenBytes.length);
+        buffer.put(tokenBytes);
+        return buffer.array();
+    }
+
+    @Override
+    public Command deserialize(byte[] bytes) {
+        Objects.requireNonNull(bytes, "bytes must not be null");
+
+        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+        String parsedSessionToken = CommandUtils.readString(buffer, "sessionToken");
+
+        if (buffer.hasRemaining()) {
+            throw new IllegalArgumentException(
+                    "Unexpected trailing bytes in QueryCommand payload: " + buffer.remaining()
+            );
+        }
+
+        return new QueryCommand(parsedSessionToken);
     }
 }

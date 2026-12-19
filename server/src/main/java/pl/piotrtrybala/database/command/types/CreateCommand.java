@@ -5,29 +5,55 @@ import pl.piotrtrybala.database.command.CommandUtils;
 import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class CreateCommand implements Command {
 
-    private final String name;
+    private final String collectionName;
 
     public CreateCommand(List<Token> tokens) {
-        this.name = tokens.getLast().getToken();
+        this.collectionName = tokens.getLast().getToken();
+    }
+
+    public CreateCommand(String collectionName) {
+        this.collectionName = collectionName;
     }
 
     public String getName() {
-        return name;
+        return collectionName;
     }
 
     @Override
     public String toString() {
         return "CreateCommand{" +
-                "name='" + name + '\'' +
+                "collectionName='" + collectionName + '\'' +
                 '}';
     }
 
     @Override
     public CommandType getCommandType() {
         return CommandType.CREATE_COLLECTION;
+    }
+
+    @Override
+    public byte[] serialize() {
+        byte[] collectionNameBytes = collectionName.getBytes(StandardCharsets.UTF_8);
+        int totalLength = Integer.BYTES + collectionNameBytes.length;
+        ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(collectionNameBytes.length);
+        buffer.put(collectionNameBytes);
+        return buffer.array();
+    }
+
+    @Override
+    public Command deserialize(byte[] bytes) {
+        if (bytes == null) {
+            throw new NullPointerException("bytes must not be null");
+        }
+        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+        String collectionName = CommandUtils.readString(buffer, "collectionName");
+        return new CreateCommand(collectionName);
     }
 }
