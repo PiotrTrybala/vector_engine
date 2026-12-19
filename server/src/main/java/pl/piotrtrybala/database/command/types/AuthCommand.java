@@ -53,8 +53,11 @@ public class AuthCommand implements Command {
         byte[] userBytes = username.getBytes(StandardCharsets.UTF_8);
         byte[] passBytes = password.getBytes(StandardCharsets.UTF_8);
 
-        int totalLength = Integer.BYTES + userBytes.length + Integer.BYTES + passBytes.length;
+        int totalLength = Integer.BYTES +
+                Integer.BYTES + userBytes.length +
+                Integer.BYTES + passBytes.length;
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(userBytes.length);
         buffer.put(userBytes);
         buffer.putInt(passBytes.length);
@@ -69,6 +72,9 @@ public class AuthCommand implements Command {
         }
 
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
+
+
+
         String parsedUser = CommandUtils.readString(buffer, "username");
         String parsedCommand = CommandUtils.readString(buffer, "password");
         return new AuthCommand(parsedUser, parsedCommand);

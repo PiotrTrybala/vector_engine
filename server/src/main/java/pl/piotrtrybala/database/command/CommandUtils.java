@@ -1,5 +1,6 @@
 package pl.piotrtrybala.database.command;
 
+import pl.piotrtrybala.database.command.enums.CommandType;
 import pl.piotrtrybala.database.command.enums.Keyword;
 import pl.piotrtrybala.database.command.enums.MetadataValueType;
 import pl.piotrtrybala.database.command.enums.SelectType;
@@ -294,6 +295,23 @@ public class CommandUtils {
         byte[] valueBytes = new byte[length];
         buffer.get(valueBytes);
         return new String(valueBytes, StandardCharsets.UTF_8);
+    }
 
+    public static CommandType readCommandType(ByteBuffer buffer) {
+        if (buffer.remaining() < Integer.BYTES) {
+            throw new IllegalArgumentException("Truncated command type ordinal");
+        }
+
+        int ordinal = buffer.getInt();
+        CommandType[] values = CommandType.values();
+        if (ordinal < 0 || ordinal >= values.length) {
+            throw new IllegalArgumentException("Unknown CommandType ordinal: " + ordinal);
+        }
+        CommandType parsedType = values[ordinal];
+        if (parsedType != CommandType.AUTH) {
+            throw new IllegalArgumentException("Expected CommandType.AUTH, got " + parsedType);
+        }
+
+        return parsedType;
     }
 }
