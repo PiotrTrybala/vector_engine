@@ -117,7 +117,8 @@ public class SelectCommand implements Command {
             whereSectionLength += Integer.BYTES + whereBytes.length;
         }
 
-        int totalLength = (Integer.BYTES + typeBytes.length)
+        int totalLength = Integer.BYTES
+                + (Integer.BYTES + typeBytes.length)
                 + metaTotalLength
                 + (Integer.BYTES + collectionBytes.length)
                 + whereSectionLength
@@ -125,7 +126,7 @@ public class SelectCommand implements Command {
                 + Integer.BYTES; // offset
 
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
-
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(typeBytes.length);
         buffer.put(typeBytes);
 

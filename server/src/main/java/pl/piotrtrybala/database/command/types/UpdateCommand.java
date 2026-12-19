@@ -126,13 +126,16 @@ public class UpdateCommand implements Command {
             whereSectionLength += Integer.BYTES + whereBytes.length;
         }
 
-        int totalLength = (Integer.BYTES + typeBytes.length)
+        int totalLength = Integer.BYTES
+                + (Integer.BYTES + typeBytes.length)
                 + (Integer.BYTES + collectionBytes.length)
                 + metaTotalLength
                 + dataSectionLength
                 + whereSectionLength;
 
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+
+        buffer.putInt(getCommandType().ordinal());
 
         buffer.putInt(typeBytes.length);
         buffer.put(typeBytes);

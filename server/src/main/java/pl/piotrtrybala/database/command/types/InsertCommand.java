@@ -71,11 +71,13 @@ public class InsertCommand implements Command {
         byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);
         byte[] payload = data != null ? data : new byte[0];
 
-        int totalLength = Integer.BYTES + collectionBytes.length
+        int totalLength = Integer.BYTES
+                + Integer.BYTES + collectionBytes.length
                 + Integer.BYTES + typeBytes.length
                 + Integer.BYTES + payload.length;
 
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(collectionBytes.length);
         buffer.put(collectionBytes);
         buffer.putInt(typeBytes.length);

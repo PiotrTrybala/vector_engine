@@ -90,9 +90,9 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
     }
 
     @Override
-    public void replay(long seq, byte[] command) {
+    public void replay(long seq, byte[] bytes) {
 
-
+        Command command = Command.deserialize(bytes);
 
     }
 

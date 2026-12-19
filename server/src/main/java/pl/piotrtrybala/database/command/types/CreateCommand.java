@@ -45,8 +45,10 @@ public class CreateCommand implements Command {
     @Override
     public byte[] serialize() {
         byte[] collectionNameBytes = collectionName.getBytes(StandardCharsets.UTF_8);
-        int totalLength = Integer.BYTES + collectionNameBytes.length;
+        int totalLength = Integer.BYTES
+                + Integer.BYTES + collectionNameBytes.length;
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(collectionNameBytes.length);
         buffer.put(collectionNameBytes);
         return buffer.array();

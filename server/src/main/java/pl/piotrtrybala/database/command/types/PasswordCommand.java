@@ -46,7 +46,10 @@ public class PasswordCommand implements Command {
     @Override
     public byte[] serialize() {
         byte[] passwordBytes = password.getBytes(StandardCharsets.UTF_8);
-        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + passwordBytes.length);
+        int totalLength = Integer.BYTES
+                + Integer.BYTES + passwordBytes.length;
+        ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(passwordBytes.length);
         buffer.put(passwordBytes);
         return buffer.array();

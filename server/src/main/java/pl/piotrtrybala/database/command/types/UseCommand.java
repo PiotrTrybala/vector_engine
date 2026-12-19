@@ -46,7 +46,10 @@ public class UseCommand implements Command {
     @Override
     public byte[] serialize() {
         byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);
-        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + collectionBytes.length);
+        int totalLength = Integer.BYTES
+                + Integer.BYTES + collectionBytes.length;
+        ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(collectionBytes.length);
         buffer.put(collectionBytes);
         return buffer.array();
@@ -58,6 +61,8 @@ public class UseCommand implements Command {
 
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
         String parsedCollection = CommandUtils.readString(buffer, "collectionName");
+
+
 
         if (buffer.hasRemaining()) {
             throw new IllegalArgumentException(

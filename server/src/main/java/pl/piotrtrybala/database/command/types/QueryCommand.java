@@ -40,8 +40,10 @@ public class QueryCommand implements Command {
     public byte[] serialize() {
         String tokenValue = sessionToken != null ? sessionToken : "";
         byte[] tokenBytes = tokenValue.getBytes(StandardCharsets.UTF_8);
-
-        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + tokenBytes.length);
+        int totalLength = Integer.BYTES +
+                Integer.BYTES + tokenBytes.length;
+        ByteBuffer buffer = ByteBuffer.allocate(totalLength);
+        buffer.putInt(getCommandType().ordinal());
         buffer.putInt(tokenBytes.length);
         buffer.put(tokenBytes);
         return buffer.array();
