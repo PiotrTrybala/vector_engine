@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.embeddings;
+package pl.piotrtrybala.database.embedder;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

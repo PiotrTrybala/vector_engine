@@ -1,6 +1,4 @@
-package pl.piotrtrybala.database.embeddings.embedder;
-
-import pl.piotrtrybala.database.embeddings.embedder.EmbeddingIndex;
+package pl.piotrtrybala.database.embedder;
 
 import java.io.IOException;
 

@@ -1,10 +1,6 @@
-package pl.piotrtrybala.database.embeddings.embedder;
-
-import com.github.jelmerk.hnswlib.core.hnsw.HnswIndex;
-import pl.piotrtrybala.database.embeddings.embedder.impl.EmbeddingIndexImpl;
+package pl.piotrtrybala.database.embedder;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 

@@ -2,13 +2,12 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.async.EventRoute;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.CommandParserImpl;
-import pl.piotrtrybala.database.embeddings.embedder.EmbeddingUtils;
+import pl.piotrtrybala.database.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.executor.Executor;
 import pl.piotrtrybala.database.executor.async.AsyncExecutor;
 import pl.piotrtrybala.database.executor.async.results.base.*;

@@ -6,8 +6,8 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.SelectCommand;
-import pl.piotrtrybala.database.embeddings.embedder.EmbeddingIndex;
-import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.embedder.EmbeddingIndex;
+import pl.piotrtrybala.database.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.executor.ExecutorException;
 import pl.piotrtrybala.database.executor.ExecutorUtils;
@@ -25,7 +25,6 @@ import pl.piotrtrybala.database.storage.types.Collection;
 import pl.piotrtrybala.database.storage.types.Embedding;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 

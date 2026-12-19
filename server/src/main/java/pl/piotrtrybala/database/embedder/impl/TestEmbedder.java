@@ -1,6 +1,6 @@
-package pl.piotrtrybala.database.embeddings.embedder.impl;
+package pl.piotrtrybala.database.embedder.impl;
 
-import pl.piotrtrybala.database.embeddings.embedder.Embedder;
+import pl.piotrtrybala.database.embedder.Embedder;
 
 import java.util.Random;
 

@@ -2,7 +2,7 @@ package pl.piotrtrybala.database;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.embeddings.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.AsyncEngine;
 import pl.piotrtrybala.database.security.AuthenticationManager;
