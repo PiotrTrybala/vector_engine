@@ -39,6 +39,11 @@ public class UseCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);
         ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + collectionBytes.length);

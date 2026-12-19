@@ -24,6 +24,11 @@ public class HandshakeCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         return new byte[0];
     }

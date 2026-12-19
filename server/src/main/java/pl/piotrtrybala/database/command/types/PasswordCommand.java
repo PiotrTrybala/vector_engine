@@ -39,6 +39,11 @@ public class PasswordCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return true;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] passwordBytes = password.getBytes(StandardCharsets.UTF_8);
         ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + passwordBytes.length);

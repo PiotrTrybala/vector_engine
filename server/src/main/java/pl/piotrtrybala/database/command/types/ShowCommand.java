@@ -29,6 +29,11 @@ public class ShowCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] targetBytes = useTarget.name().getBytes(StandardCharsets.UTF_8);
         ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + targetBytes.length);

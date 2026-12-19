@@ -49,6 +49,11 @@ public class AuthCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] userBytes = username.getBytes(StandardCharsets.UTF_8);
         byte[] passBytes = password.getBytes(StandardCharsets.UTF_8);

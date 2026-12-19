@@ -38,6 +38,11 @@ public class CreateCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return true;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] collectionNameBytes = collectionName.getBytes(StandardCharsets.UTF_8);
         int totalLength = Integer.BYTES + collectionNameBytes.length;

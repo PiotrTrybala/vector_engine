@@ -89,6 +89,11 @@ public class UpdateCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return true;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);
         byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);

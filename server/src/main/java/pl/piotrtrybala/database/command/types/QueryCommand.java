@@ -32,6 +32,11 @@ public class QueryCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         String tokenValue = sessionToken != null ? sessionToken : "";
         byte[] tokenBytes = tokenValue.getBytes(StandardCharsets.UTF_8);

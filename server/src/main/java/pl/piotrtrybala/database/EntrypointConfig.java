@@ -48,6 +48,7 @@ public class EntrypointConfig {
     public static final int DEFAULT_PORT = 15575;
     public static final int DEFAULT_IDLE_TIMEOUT = 10000;
     public static final int DEFAULT_MAX_COMMAND_BUFFER_SIZE = Short.MAX_VALUE;
+    public static final int DEFAULT_MAX_WAL_SEGMENT_BYTES = 64 << 20;
     public static final int DEFAULT_WORKER_POOL_SIZE = 10;
 
     public static class EngineConfig {
@@ -55,12 +56,14 @@ public class EntrypointConfig {
         private int port;
         private int idleTimeout;
         private int maxCommandBufferSize;
+        private int maxWalSegmentBytes;
         private int workers;
 
         public EngineConfig() {
             this.port = DEFAULT_PORT;
             this.idleTimeout = DEFAULT_IDLE_TIMEOUT;
             this.maxCommandBufferSize = DEFAULT_MAX_COMMAND_BUFFER_SIZE;
+            this.maxWalSegmentBytes = DEFAULT_MAX_WAL_SEGMENT_BYTES;
             this.workers = DEFAULT_WORKER_POOL_SIZE;
         }
 
@@ -94,6 +97,14 @@ public class EntrypointConfig {
 
         public void setWorkers(int workers) {
             this.workers = workers;
+        }
+
+        public int getMaxWalSegmentBytes() {
+            return maxWalSegmentBytes;
+        }
+
+        public void setMaxWalSegmentBytes(int maxWalSegmentBytes) {
+            this.maxWalSegmentBytes = maxWalSegmentBytes;
         }
     }
 
@@ -168,6 +179,7 @@ public class EntrypointConfig {
         public int port;
         public int idleTimeout;
         public int maxCommandBufferSize;
+        public int maxWalSegmentBytes;
         public int workers;
     }
 
@@ -203,6 +215,7 @@ public class EntrypointConfig {
             this.engineConfig.setPort(engine.port);
             this.engineConfig.setIdleTimeout(engine.idleTimeout);
             this.engineConfig.setMaxCommandBufferSize(engine.maxCommandBufferSize);
+            this.engineConfig.setMaxWalSegmentBytes(engine.maxWalSegmentBytes);
             this.engineConfig.setWorkers(engine.workers);
 
             this.authConfig = new AuthConfig();

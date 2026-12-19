@@ -1,7 +1,5 @@
 package pl.piotrtrybala.database.executor;
 
-import pl.piotrtrybala.database.command.enums.CommandType;
-
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;

@@ -92,6 +92,11 @@ public class SelectCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return false;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);
         List<String> metaList = metadata != null ? metadata : List.of();

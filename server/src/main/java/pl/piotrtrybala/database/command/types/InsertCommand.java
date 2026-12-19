@@ -61,6 +61,11 @@ public class InsertCommand implements Command {
     }
 
     @Override
+    public boolean isMutating() {
+        return true;
+    }
+
+    @Override
     public byte[] serialize() {
         byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);
         byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);

@@ -2,6 +2,7 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import pl.piotrtrybala.database.Entrypoint;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
@@ -88,6 +89,11 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
         }
     }
 
+    @Override
+    public void replay(long seq, byte[] command) {
+
+    }
+
     private void accept(Selector selector, ServerSocketChannel serverChannel) throws IOException {
         SocketChannel socketChannel = serverChannel.accept();
         socketChannel.configureBlocking(false);
@@ -133,10 +139,12 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
                 return;
             }
 
+
             List<Command> finalCommands = commands;
             workerPool.submit(() -> {
                 try {
                     for (Command command : finalCommands) {
+                        Entrypoint.getInstance().getWal().append(command.serialize()).join();
                         AsyncResult result = this.executor.execute(new Payload(context, command));
                         BaseResult baseResult = (BaseResult) result;
 
@@ -168,7 +176,8 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
                             this.enableRead(key);
                             key.selector().wakeup();
                         }
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) {
+                    }
                 }
             });
 
