@@ -1,11 +1,4 @@
-package pl.piotrtrybala.database.recovery;
-
-import pl.piotrtrybala.database.command.Command;
-
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.util.Date;
+package pl.piotrtrybala.database.executor.wal;
 
 public class Entry {
 
