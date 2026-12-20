@@ -11,4 +11,6 @@ public interface EmbeddingIndex {
 
     void save(String path) throws IOException;
     record IndexSearchResult(int id, float score) { }
+
+
 }

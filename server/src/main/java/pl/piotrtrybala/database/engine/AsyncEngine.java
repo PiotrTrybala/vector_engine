@@ -9,11 +9,11 @@ import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.CommandParserImpl;
 import pl.piotrtrybala.database.embedder.EmbeddingUtils;
-import pl.piotrtrybala.database.executor.Executor;
-import pl.piotrtrybala.database.executor.async.AsyncExecutor;
-import pl.piotrtrybala.database.executor.async.results.base.*;
-import pl.piotrtrybala.database.executor.async.Payload;
-import pl.piotrtrybala.database.executor.async.results.base.Error;
+import pl.piotrtrybala.database.engine.executor.Executor;
+import pl.piotrtrybala.database.engine.executor.async.AsyncExecutor;
+import pl.piotrtrybala.database.engine.executor.async.results.base.*;
+import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
+import pl.piotrtrybala.database.engine.executor.async.Payload;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -32,7 +32,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
     private final EntrypointConfig.EngineConfig config;
     private ExecutorService workerPool;
     private CommandParser parser;
-    private Executor<AsyncResult, pl.piotrtrybala.database.executor.async.Payload> executor;
+    private Executor<AsyncResult, Payload> executor;
 
     public AsyncEngine(EntrypointConfig.EngineConfig config) {
         this.config = config;
@@ -91,9 +91,10 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
 
     @Override
     public void replay(long seq, byte[] bytes) {
-
         Command command = Command.deserialize(bytes);
-
+        if (command.isMutating()) {
+            executor.execute(new Payload(null, command));
+        }
     }
 
     private void accept(Selector selector, ServerSocketChannel serverChannel) throws IOException {
@@ -115,7 +116,6 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
         }
 
         ByteBuffer buffer = ByteBuffer.allocate(config.getMaxCommandBufferSize());
-
         try {
             int bytesRead = channel.read(buffer);
             if (bytesRead == -1) {
@@ -146,9 +146,6 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
             workerPool.submit(() -> {
                 try {
                     for (Command command : finalCommands) {
-                        if (command.isMutating()) {
-                            Entrypoint.getInstance().getWal().append(command.serialize()).join();
-                        }
                         AsyncResult result = this.executor.execute(new Payload(context, command));
                         BaseResult baseResult = (BaseResult) result;
 

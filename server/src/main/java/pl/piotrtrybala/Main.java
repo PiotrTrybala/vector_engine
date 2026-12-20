@@ -1,9 +1,6 @@
 package pl.piotrtrybala;
 
 import pl.piotrtrybala.database.Entrypoint;
-import pl.piotrtrybala.database.security.AuthenticationManager;
-import pl.piotrtrybala.database.security.permissions.Permission;
-import pl.piotrtrybala.database.storage.types.Group;
 
 public class Main {
 

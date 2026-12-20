@@ -2,9 +2,9 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.security.session.Session;
-import pl.piotrtrybala.database.storage.types.Collection;
-import pl.piotrtrybala.database.storage.types.User;
+import pl.piotrtrybala.database.engine.security.session.Session;
+import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.User;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
