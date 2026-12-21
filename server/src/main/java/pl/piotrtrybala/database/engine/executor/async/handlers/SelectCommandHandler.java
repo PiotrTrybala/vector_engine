@@ -6,21 +6,20 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.SelectCommand;
-import pl.piotrtrybala.database.embedder.EmbeddingIndex;
-import pl.piotrtrybala.database.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingIndex;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
-import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.engine.executor.async.results.SelectResult;
 import pl.piotrtrybala.database.engine.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
@@ -67,7 +66,7 @@ public class SelectCommandHandler implements CommandHandler {
 
             List<Embedding> embeddings;
             try {
-                embeddings = MetadataStorage.getInstance().getEmbeddingRepository().findAllWithPaging(
+                embeddings = MetadataManager.getInstance().getEmbeddingRepository().findAllWithPaging(
                         currentCollection.getId(),
                         limit,
                         offset
@@ -90,7 +89,7 @@ public class SelectCommandHandler implements CommandHandler {
 
                 for (EmbeddingIndex.IndexSearchResult result : results) {
                     try {
-                        Optional<Embedding> embedding = MetadataStorage.getInstance().getEmbeddingRepository().findById(result.id());
+                        Optional<Embedding> embedding = MetadataManager.getInstance().getEmbeddingRepository().findById(result.id());
                         embedding.ifPresent(embeddings::add);
                     } catch (RepositoryException e) {
                         return new ErrorResult(Source.QUERY, Status.NOT_IN_SYNC, Error.NOT_IN_SYNC);

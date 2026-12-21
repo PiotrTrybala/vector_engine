@@ -1,7 +1,7 @@
-package pl.piotrtrybala.database.embedder.impl;
+package pl.piotrtrybala.database.engine.embedder.impl;
 
 import com.google.gson.Gson;
-import pl.piotrtrybala.database.embedder.Embedder;
+import pl.piotrtrybala.database.engine.embedder.Embedder;
 
 import java.net.URI;
 import java.net.http.HttpClient;

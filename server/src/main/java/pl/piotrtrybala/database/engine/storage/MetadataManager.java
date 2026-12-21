@@ -5,14 +5,14 @@ import pl.piotrtrybala.database.engine.storage.impl.EmbeddingRepositoryImpl;
 import pl.piotrtrybala.database.engine.storage.repositories.CollectionRepository;
 import pl.piotrtrybala.database.engine.storage.repositories.EmbeddingRepository;
 
-public class MetadataStorage {
+public class MetadataManager {
 
-    private static MetadataStorage instance;
+    private static MetadataManager instance;
 
     private final CollectionRepository collectionRepository;
     private final EmbeddingRepository embeddingRepository;
 
-    private MetadataStorage() {
+    private MetadataManager() {
         this.collectionRepository = new CollectionRepositoryImpl();
         this.embeddingRepository = new EmbeddingRepositoryImpl();
     }
@@ -21,10 +21,10 @@ public class MetadataStorage {
         if (instance != null) {
             throw new IllegalStateException("MetadataStorage is already initialized");
         }
-        instance = new MetadataStorage();
+        instance = new MetadataManager();
     }
 
-    public static synchronized MetadataStorage getInstance() {
+    public static synchronized MetadataManager getInstance() {
         if (instance == null) {
             throw new RuntimeException("MetadataStorage is not initialized");
         }

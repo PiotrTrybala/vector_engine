@@ -2,13 +2,13 @@ package pl.piotrtrybala.database;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.AsyncEngine;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.MetadataSchemaLoader;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -35,7 +35,7 @@ public class Entrypoint {
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
 
         AuthenticationManager.initialize(config.getAuthConfig());
-        MetadataStorage.initialize();
+        MetadataManager.initialize();
         EmbeddingManager.initialize(config.getEmbedderConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));

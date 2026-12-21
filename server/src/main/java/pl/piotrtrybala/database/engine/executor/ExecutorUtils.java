@@ -1,7 +1,7 @@
 package pl.piotrtrybala.database.engine.executor;
 
 import pl.piotrtrybala.database.engine.Context;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
@@ -21,7 +21,7 @@ public class ExecutorUtils {
     public static Collection selectCollection(Context context, String collectionName) throws ExecutorException {
         if (context.getCurrentCollection() == null) {
             try {
-                Optional<Collection> collection = MetadataStorage.getInstance().getCollectionRepository().findById(
+                Optional<Collection> collection = MetadataManager.getInstance().getCollectionRepository().findById(
                         context.getSession().getUser().getId(),
                         collectionName
                 );

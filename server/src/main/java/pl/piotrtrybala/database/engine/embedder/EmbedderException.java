@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.embedder;
+package pl.piotrtrybala.database.engine.embedder;
 
 public class EmbedderException extends Exception {
     public EmbedderException(String message) {

@@ -7,7 +7,6 @@ import pl.piotrtrybala.database.command.types.AuthCommand;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
-import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.AuthResult;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;

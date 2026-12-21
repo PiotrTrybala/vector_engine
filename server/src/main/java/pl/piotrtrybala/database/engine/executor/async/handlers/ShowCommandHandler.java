@@ -13,7 +13,7 @@ import pl.piotrtrybala.database.engine.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
@@ -51,7 +51,7 @@ public class ShowCommandHandler implements CommandHandler {
         if (useTarget == UseTarget.COLLECTIONS) {
             List<Collection> collectionList;
             try {
-                collectionList = MetadataStorage.getInstance().getCollectionRepository().findAll(context.getSession().getUser().getId());
+                collectionList = MetadataManager.getInstance().getCollectionRepository().findAll(context.getSession().getUser().getId());
             } catch(RepositoryException e) {
                 return "Could not retrieve collections"::toCharArray;
             }
@@ -63,7 +63,7 @@ public class ShowCommandHandler implements CommandHandler {
         List<Embedding> embeddings = null;
 
         try {
-            embeddings = MetadataStorage.getInstance().getEmbeddingRepository().findAll(collection.getId());
+            embeddings = MetadataManager.getInstance().getEmbeddingRepository().findAll(collection.getId());
         } catch(RepositoryException e) {
             return "Could not list embeddings from current collection"::toCharArray;
         }

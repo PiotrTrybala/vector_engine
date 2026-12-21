@@ -7,14 +7,13 @@ import pl.piotrtrybala.database.command.types.UseCommand;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
-import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.engine.executor.async.results.UseResult;
 import pl.piotrtrybala.database.engine.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 
@@ -39,7 +38,7 @@ public class UseCommandHandler implements CommandHandler {
 
         Optional<Collection> collection;
         try {
-            collection = MetadataStorage.getInstance().getCollectionRepository().findById(
+            collection = MetadataManager.getInstance().getCollectionRepository().findById(
                     context.getSession().getUser().getId(),
                     useCommand.getCollectionName()
             );

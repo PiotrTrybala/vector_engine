@@ -7,14 +7,13 @@ import pl.piotrtrybala.database.command.types.CreateCommand;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
-import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.CreateResult;
 import pl.piotrtrybala.database.engine.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.engine.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 
@@ -37,7 +36,7 @@ public class CreateCommandHandler implements CommandHandler {
         CreateCommand createCommand = (CreateCommand) command;
         LOGGER.info("creating new collection: {}", createCommand.getName());
         try {
-            MetadataStorage.getInstance().getCollectionRepository().insert(new Collection(
+            MetadataManager.getInstance().getCollectionRepository().insert(new Collection(
                context.getSession().getUser().getId(),
                createCommand.getName()
             ));

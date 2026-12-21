@@ -1,11 +1,11 @@
-package pl.piotrtrybala.database.embedder;
+package pl.piotrtrybala.database.engine.embedder;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.enums.EmbeddingType;
-import pl.piotrtrybala.database.embedder.impl.EmbeddingIndexImpl;
-import pl.piotrtrybala.database.embedder.impl.TestEmbedder;
+import pl.piotrtrybala.database.engine.embedder.impl.EmbeddingIndexImpl;
+import pl.piotrtrybala.database.engine.embedder.impl.TestEmbedder;
 
 import java.util.HashMap;
 import java.util.Map;

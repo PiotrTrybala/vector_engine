@@ -2,13 +2,12 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.Entrypoint;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.CommandParserImpl;
-import pl.piotrtrybala.database.embedder.EmbeddingUtils;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.executor.Executor;
 import pl.piotrtrybala.database.engine.executor.async.AsyncExecutor;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
@@ -89,14 +88,6 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
         }
     }
 
-    @Override
-    public void replay(long seq, byte[] bytes) {
-        Command command = Command.deserialize(bytes);
-        if (command.isMutating()) {
-            executor.execute(new Payload(null, command));
-        }
-    }
-
     private void accept(Selector selector, ServerSocketChannel serverChannel) throws IOException {
         SocketChannel socketChannel = serverChannel.accept();
         socketChannel.configureBlocking(false);
@@ -124,7 +115,7 @@ public class AsyncEngine implements pl.piotrtrybala.database.engine.Engine {
             }
             buffer.flip();
 
-            List<Command> commands = new ArrayList<>();
+            List<Command> commands;
             try {
                 char[] source = StandardCharsets.UTF_8.decode(buffer).array();
                 commands = parser.parse(source);

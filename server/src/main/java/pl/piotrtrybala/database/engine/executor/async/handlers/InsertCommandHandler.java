@@ -4,22 +4,21 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.InsertCommand;
-import pl.piotrtrybala.database.embedder.Embedder;
-import pl.piotrtrybala.database.embedder.EmbedderException;
-import pl.piotrtrybala.database.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.embedder.Embedder;
+import pl.piotrtrybala.database.engine.embedder.EmbedderException;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.Context;
 import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
 import pl.piotrtrybala.database.engine.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.base.Error;
-import pl.piotrtrybala.database.executor.async.results.base.*;
 import pl.piotrtrybala.database.engine.executor.async.results.InsertResult;
 import pl.piotrtrybala.database.engine.executor.async.results.ResultBuilder;
 import pl.piotrtrybala.database.engine.security.middleware.AuthMiddleware;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
-import pl.piotrtrybala.database.engine.storage.MetadataStorage;
+import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
@@ -66,7 +65,7 @@ public class InsertCommandHandler implements CommandHandler{
         try {
             vector = embedder.create(insertCommand.getData());
             LOGGER.info("creating new embedding vector");
-            id = MetadataStorage.getInstance().getEmbeddingRepository().insert(
+            id = MetadataManager.getInstance().getEmbeddingRepository().insert(
                     new Embedding(
                             currentCollection.getId(),
                             insertCommand.getData(),

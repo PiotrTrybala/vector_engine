@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.embedder;
+package pl.piotrtrybala.database.engine.embedder;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;

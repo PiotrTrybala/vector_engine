@@ -2,7 +2,7 @@ package pl.piotrtrybala.database.engine.storage;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import pl.piotrtrybala.database.embedder.EmbeddingUtils;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;

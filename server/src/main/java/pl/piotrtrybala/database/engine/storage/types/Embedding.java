@@ -1,6 +1,6 @@
 package pl.piotrtrybala.database.engine.storage.types;
 
-import pl.piotrtrybala.database.embedder.EmbeddingUtils;
+import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.storage.MetadataUtils;
 
 import java.sql.Timestamp;
