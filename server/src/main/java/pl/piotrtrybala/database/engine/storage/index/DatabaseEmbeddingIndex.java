@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class EmbeddingIndexImpl implements EmbeddingIndex {
+public class DatabaseEmbeddingIndex implements EmbeddingIndex {
 
-    private static final Logger LOGGER = LogManager.getLogger(EmbeddingIndexImpl.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(DatabaseEmbeddingIndex.class.getName());
 
     static class FloatVectorItem implements Item<Integer, float[]> {
         private final int id;
@@ -47,9 +47,9 @@ public class EmbeddingIndexImpl implements EmbeddingIndex {
     private HnswIndex<Integer, float[], FloatVectorItem, Float> index;
     private int dimensions;
 
-    public EmbeddingIndexImpl() {}
+    public DatabaseEmbeddingIndex() {}
 
-    public EmbeddingIndexImpl(int maxElements, int dimensions, int m, int efConstruction) {
+    public DatabaseEmbeddingIndex(int maxElements, int dimensions, int m, int efConstruction) {
         this.dimensions = dimensions;
         this.index = HnswIndex.newBuilder(dimensions, DistanceFunctions.FLOAT_COSINE_DISTANCE, maxElements)
                 .withM(m)
@@ -57,7 +57,7 @@ public class EmbeddingIndexImpl implements EmbeddingIndex {
                 .build();
     }
 
-    private EmbeddingIndexImpl(HnswIndex<Integer, float[], FloatVectorItem, Float> index, int dimensions) {
+    private DatabaseEmbeddingIndex(HnswIndex<Integer, float[], FloatVectorItem, Float> index, int dimensions) {
         this.index = index;
         this.dimensions = dimensions;
     }
@@ -101,7 +101,7 @@ public class EmbeddingIndexImpl implements EmbeddingIndex {
 
     public static EmbeddingIndex load(String path, int dimensions) throws IOException {
         HnswIndex<Integer, float[], FloatVectorItem, Float> index = HnswIndex.load(Path.of(path));
-        return new EmbeddingIndexImpl(index, dimensions);
+        return new DatabaseEmbeddingIndex(index, dimensions);
     }
 
     public boolean isLoaded() {

@@ -1,7 +1,7 @@
 package pl.piotrtrybala.database.engine.storage.types;
 
 import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
-import pl.piotrtrybala.database.engine.storage.MetadataUtils;
+import pl.piotrtrybala.database.engine.storage.StorageUtils;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -75,7 +75,7 @@ public class Embedding {
     public void setMetadata(HashMap<String, Object> metadata) {
         this.metadata = metadata;
         this.metadataHash = EmbeddingUtils.sha256hash(
-                MetadataUtils.save(metadata)
+                StorageUtils.save(metadata)
         );
     }
 

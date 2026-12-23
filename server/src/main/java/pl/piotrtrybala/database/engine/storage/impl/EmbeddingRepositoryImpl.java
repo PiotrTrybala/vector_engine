@@ -4,7 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
-import pl.piotrtrybala.database.engine.storage.MetadataUtils;
+import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.repositories.EmbeddingRepository;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
@@ -36,7 +36,7 @@ public class EmbeddingRepositoryImpl implements EmbeddingRepository {
                 int collectionId = result.getInt("cid");
                 byte[] content = result.getBytes("content");
                 String contentHash = result.getString("content_hash");
-                HashMap<String, Object> metadata = MetadataUtils.parse(result.getBytes("metadata"));
+                HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                 String metadataHash = result.getString("metadata_hash");
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
@@ -69,7 +69,7 @@ public class EmbeddingRepositoryImpl implements EmbeddingRepository {
                     int id = result.getInt("id");
                     byte[] content = result.getBytes("content");
                     String contentHash = result.getString("content_hash");
-                    HashMap<String, Object> metadata = MetadataUtils.parse(result.getBytes("metadata"));
+                    HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                     String metadataHash = result.getString("metadata_hash");
                     Timestamp createdAt = result.getTimestamp("created_at");
                     Timestamp updatedAt = result.getTimestamp("updated_at");
@@ -99,7 +99,7 @@ public class EmbeddingRepositoryImpl implements EmbeddingRepository {
                     int id = result.getInt("id");
                     byte[] content = result.getBytes("content");
                     String contentHash = result.getString("content_hash");
-                    HashMap<String, Object> metadata = MetadataUtils.parse(result.getBytes("metadata"));
+                    HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                     String metadataHash = result.getString("metadata_hash");
                     Timestamp createdAt = result.getTimestamp("created_at");
                     Timestamp updatedAt = result.getTimestamp("updated_at");
@@ -121,7 +121,7 @@ public class EmbeddingRepositoryImpl implements EmbeddingRepository {
         byte[] content = entity.getContent();
         HashMap<String, Object> metadata = entity.getMetadata();
         String contentHash = EmbeddingUtils.sha256hash(content);
-        byte[] parsedMetadata = MetadataUtils.save(metadata);
+        byte[] parsedMetadata = StorageUtils.save(metadata);
         String metadataHash = EmbeddingUtils.sha256hash(parsedMetadata);
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -146,7 +146,7 @@ public class EmbeddingRepositoryImpl implements EmbeddingRepository {
     public boolean update(Embedding entity) throws RepositoryException {
         String sql = "UPDATE embeddings SET cid = ?, content = ?, content_hash = ?, metadata = ?, metadata_hash = ? WHERE id = ?";
         String contentHash = EmbeddingUtils.sha256hash(entity.getContent());
-        byte[] parsedMetadata = MetadataUtils.save(entity.getMetadata());
+        byte[] parsedMetadata = StorageUtils.save(entity.getMetadata());
         String metadataHash = EmbeddingUtils.sha256hash(parsedMetadata);
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {

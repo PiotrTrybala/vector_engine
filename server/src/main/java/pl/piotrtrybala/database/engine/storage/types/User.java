@@ -1,7 +1,7 @@
 package pl.piotrtrybala.database.engine.storage.types;
 
 import pl.piotrtrybala.database.engine.security.IPermissions;
-import pl.piotrtrybala.database.engine.storage.MetadataUtils;
+import pl.piotrtrybala.database.engine.storage.StorageUtils;
 
 import java.sql.Timestamp;
 import java.util.Random;
@@ -35,7 +35,7 @@ public class User {
 
     public User(String username, String password, boolean root, IPermissions<String, String> permissions) {
         this.username = username;
-        this.password = MetadataUtils.hashPassword(password); // sha256
+        this.password = StorageUtils.hashPassword(password); // sha256
         this.root = root;
         this.permissions = permissions;
     }

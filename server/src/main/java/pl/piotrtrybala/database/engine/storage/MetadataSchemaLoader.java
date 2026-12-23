@@ -62,7 +62,7 @@ public class MetadataSchemaLoader {
             try {
                 connection.setAutoCommit(false);
 
-                for (String statement : MetadataUtils.splitSqlStatements(sql)) {
+                for (String statement : StorageUtils.splitSqlStatements(sql)) {
                     try (Statement stmt = connection.createStatement()) {
                         stmt.execute(statement);
                     }

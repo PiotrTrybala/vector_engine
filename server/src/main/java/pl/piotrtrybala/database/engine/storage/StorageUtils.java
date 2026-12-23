@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MetadataUtils {
+public class StorageUtils {
 
     private static final Gson GSON = new Gson();
 

@@ -6,7 +6,7 @@ import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.engine.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.engine.security.session.Session;
 import pl.piotrtrybala.database.engine.security.session.impl.SessionManagerImpl;
-import pl.piotrtrybala.database.engine.storage.MetadataUtils;
+import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.impl.GroupRepositoryImpl;
 import pl.piotrtrybala.database.engine.storage.impl.UserRepositoryImpl;
@@ -65,7 +65,7 @@ public class AuthenticationManager {
 
     public Session auth(String username, String password) throws Exception {
         Optional<User> user = this.userRepository.findByUsername(username);
-        String passwordHash = MetadataUtils.hashPassword(password);
+        String passwordHash = StorageUtils.hashPassword(password);
 
         if (user.isEmpty() || !user.get().getPassword().equals(passwordHash)) {
             throw new Exception("failed to authenticate user");
