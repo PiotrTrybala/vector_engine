@@ -14,14 +14,13 @@ import java.util.stream.Collectors;
 
 public class DatabaseEmbeddingIndex implements EmbeddingIndex {
 
-    private static final Logger LOGGER = LogManager.getLogger(DatabaseEmbeddingIndex.class.getName());
+    public static class IndexItem implements Item<Integer, float[]> {
 
-    static class FloatVectorItem implements Item<Integer, float[]> {
         private final int id;
         private final int dimensions;
         private final float[] vector;
 
-        public FloatVectorItem(int id, int dimensions, float[] vector) {
+        public IndexItem(int id, int dimensions, float[] vector) {
             this.id = id;
             this.dimensions = dimensions;
             this.vector = vector;
@@ -43,13 +42,15 @@ public class DatabaseEmbeddingIndex implements EmbeddingIndex {
         }
     }
 
+    private static final Logger LOGGER = LogManager.getLogger(DatabaseEmbeddingIndex.class);
+
     private final Object resizeLock = new Object();
-    private HnswIndex<Integer, float[], FloatVectorItem, Float> index;
-    private int dimensions;
+    private final HnswIndex<Integer, float[], DatabaseEmbeddingIndex.IndexItem, Float> index;
+    private final String path;
+    private final int dimensions;
 
-    public DatabaseEmbeddingIndex() {}
-
-    public DatabaseEmbeddingIndex(int maxElements, int dimensions, int m, int efConstruction) {
+    public DatabaseEmbeddingIndex(String path, int dimensions, int maxElements, int m, int efConstruction) {
+        this.path = path;
         this.dimensions = dimensions;
         this.index = HnswIndex.newBuilder(dimensions, DistanceFunctions.FLOAT_COSINE_DISTANCE, maxElements)
                 .withM(m)
@@ -57,56 +58,48 @@ public class DatabaseEmbeddingIndex implements EmbeddingIndex {
                 .build();
     }
 
-    private DatabaseEmbeddingIndex(HnswIndex<Integer, float[], FloatVectorItem, Float> index, int dimensions) {
-        this.index = index;
+    public DatabaseEmbeddingIndex(String path, int dimensions, HnswIndex<Integer, float[], DatabaseEmbeddingIndex.IndexItem, Float> index) {
+        this.path = path;
         this.dimensions = dimensions;
+        this.index = index;
     }
-
 
     @Override
     public void add(int id, float[] vector) {
-        FloatVectorItem item = new FloatVectorItem(id, dimensions, vector);
-
+        IndexItem indexItem = new IndexItem(id, dimensions, vector);
         synchronized (resizeLock) {
             if (index.size() >= index.getMaxItemCount()) {
-                int resizedMaxCount = index.getMaxItemCount() * 2;
-                LOGGER.info("resizing index to new size: {}", resizedMaxCount);
-                index.resize(resizedMaxCount);
+                int resizedCount = index.getMaxItemCount() * 2;
+                index.resize(resizedCount);
             }
         }
 
-        index.add(item);
+        index.add(indexItem);
     }
 
     @Override
-    public void addBatch(Map<Integer, float[]> batch) {
-        for (Map.Entry<Integer, float[]> entry : batch.entrySet()) {
-            add(entry.getKey(), entry.getValue());
-        }
+    public void remove(int id) {
+        throw new RuntimeException("not implemented");
     }
 
     @Override
-    public List<IndexSearchResult> search(float[] queryVector, int k) {
-        return index.findNearest(queryVector, k).stream()
-                .map(result -> new IndexSearchResult(
+    public List<SearchResult> search(float[] query, int k) {
+
+        return index.findNearest(query, k).stream()
+                .map(result -> new SearchResult(
                         result.item().id(),
                         result.distance()
                 )).collect(Collectors.toList());
     }
 
     @Override
-    public void save(String path) throws IOException {
+    public void save() throws IOException {
         index.save(Path.of(path));
     }
 
-    public static EmbeddingIndex load(String path, int dimensions) throws IOException {
-        HnswIndex<Integer, float[], FloatVectorItem, Float> index = HnswIndex.load(Path.of(path));
-        return new DatabaseEmbeddingIndex(index, dimensions);
+    @Override
+    public EmbeddingIndex load(String path) throws IOException {
+        HnswIndex<Integer, float[], IndexItem, Float> index = HnswIndex.load(Path.of(path));
+        return new DatabaseEmbeddingIndex(path, dimensions, index);
     }
-
-    public boolean isLoaded() {
-        return this.index != null;
-    }
-
-
 }
