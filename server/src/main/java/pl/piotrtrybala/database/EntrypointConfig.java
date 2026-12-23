@@ -207,7 +207,7 @@ public class EntrypointConfig {
 
         try {
             Engine engine = toml.getTable("engine").to(Engine.class);
-            Snapshot snapshot = toml.getTable("snapshot").to(Snapshot.class);
+//            Snapshot snapshot = toml.getTable("snapshot").to(Snapshot.class);
             Auth auth = toml.getTable("auth").to(Auth.class);
             Embedder embedder = toml.getTable("embedder").to(Embedder.class);
 

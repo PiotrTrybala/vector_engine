@@ -1,16 +1,16 @@
 package pl.piotrtrybala.database.engine.security.middleware;
 
-import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.security.AuthException;
 
-public class StubMiddleware implements Middleware<Context> {
+public class StubMiddleware implements Middleware<EngineContext> {
     @Override
-    public boolean allow(Context context) throws AuthException {
+    public boolean allow(EngineContext context) throws AuthException {
         return true;
     }
 
     @Override
-    public boolean deny(Context context) throws AuthException {
+    public boolean deny(EngineContext context) throws AuthException {
         return false;
     }
 

@@ -1,6 +1,6 @@
 package pl.piotrtrybala.database.engine.security.middleware;
 
-import pl.piotrtrybala.database.engine.Context;
+import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.security.AuthException;
 import pl.piotrtrybala.database.engine.security.IPermissions;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
@@ -8,7 +8,7 @@ import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PermissionMiddleware implements Middleware<Context> {
+public class PermissionMiddleware implements Middleware<EngineContext> {
 
     private final List<String> permissions;
 
@@ -20,7 +20,7 @@ public class PermissionMiddleware implements Middleware<Context> {
     }
 
     @Override
-    public boolean allow(Context context) throws AuthException {
+    public boolean allow(EngineContext context) throws AuthException {
         IPermissions<String, String> userPermissions = null;
         if (context.getSession().getUser().getPermissions() != null) {
             userPermissions = context.getSession().getUser().getPermissions();
@@ -37,7 +37,7 @@ public class PermissionMiddleware implements Middleware<Context> {
     }
 
     @Override
-    public boolean deny(Context context) throws AuthException {
+    public boolean deny(EngineContext context) throws AuthException {
         return false;
     }
 

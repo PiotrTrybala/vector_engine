@@ -4,7 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
 import pl.piotrtrybala.database.engine.EngineException;
-import pl.piotrtrybala.database.engine.AsyncEngine;
+import pl.piotrtrybala.database.engine.DatabaseEngine;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.MetadataSchemaLoader;
@@ -49,7 +49,7 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = config;
-            instance.engine = new AsyncEngine(config.getEngineConfig());
+            instance.engine = new DatabaseEngine(config.getEngineConfig());
 
             MetadataSchemaLoader loader = new MetadataSchemaLoader();
             try {
