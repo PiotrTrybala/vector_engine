@@ -3,11 +3,15 @@ package pl.piotrtrybala.database.engine.storage;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 import pl.piotrtrybala.database.engine.storage.index.DatabaseEmbeddingIndex;
+import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Embedding;
+
+import java.util.Optional;
 
 public class StorageManager {
 
-    private static int DEFAULT_M = 16;
-    private static int DEFAULT_EF_CONSTRUCTION = 200;
+    private static final int DEFAULT_M = 16;
+    private static final int DEFAULT_EF_CONSTRUCTION = 200;
 
     private static StorageManager instance;
 
@@ -33,9 +37,7 @@ public class StorageManager {
 
     public synchronized void snapshot() {
         try {
-            instance.embeddingIndex.save(
-                    instance.config.getEmbeddingsIndexPath()
-            );
+            instance.embeddingIndex.save();
         } catch (Exception e) {
             throw new IllegalStateException("could not create snapshot: " + e.getMessage());
         }
@@ -51,6 +53,7 @@ public class StorageManager {
     private StorageManager(EntrypointConfig.EmbedderConfig config) {
         this.config = config;
         this.embeddingIndex = new DatabaseEmbeddingIndex(
+                config.getEmbeddingsIndexPath(),
                 config.getMaxIndexElementCount(),
                 config.getEmbeddingDimensions(),
                 DEFAULT_M,
@@ -65,5 +68,15 @@ public class StorageManager {
 
     public MetadataManager getMetadataManager() {
         return metadataManager;
+    }
+
+    public int insert(Embedding embedding, float[] vector) throws RepositoryException {
+        int id = this.metadataManager.embeddings().insert(embedding);
+        this.embeddingIndex.add(id, vector);
+        return id;
+    }
+
+    public Collection collection(int userId, String collectionName) throws RepositoryException {
+        return this.metadataManager.collections().findById(userId, collectionName).orElseThrow(() -> new RepositoryException("collection was not found"));
     }
 }

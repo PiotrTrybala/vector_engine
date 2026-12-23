@@ -15,6 +15,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 
 import java.util.List;
@@ -36,9 +37,8 @@ public class UseCommandHandler implements CommandHandler {
 
         UseCommand useCommand = (UseCommand) command;
 
-        Optional<Collection> collection;
         try {
-            collection = MetadataManager.getInstance().getCollectionRepository().findById(
+            Collection collection = StorageManager.getInstance().collection(
                     context.getSession().getUser().getId(),
                     useCommand.getCollectionName()
             );
@@ -47,8 +47,6 @@ public class UseCommandHandler implements CommandHandler {
 
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
-
-        collection.ifPresent(context::setCurrentCollection);
 
         UseResult result = new UseResult();
         result.setStatus(Status.OK);

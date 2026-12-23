@@ -20,12 +20,13 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.util.List;
 
-public class InsertCommandHandler implements CommandHandler{
+public class InsertCommandHandler implements CommandHandler {
 
     private static final Logger LOGGER = LogManager.getLogger(InsertCommandHandler.class.getName());
 
@@ -44,7 +45,7 @@ public class InsertCommandHandler implements CommandHandler{
         Embedder embedder = null;
         try {
             embedder = EmbeddersManager.getInstance().getEmbedder(insertCommand.getType());
-        } catch(EmbedderException e) {
+        } catch (EmbedderException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.INVALID_DATATYPE);
         }
 
@@ -65,16 +66,14 @@ public class InsertCommandHandler implements CommandHandler{
         try {
             vector = embedder.create(insertCommand.getData());
             LOGGER.info("creating new embedding vector");
-            id = MetadataManager.getInstance().getEmbeddingRepository().insert(
-                    new Embedding(
+
+            id = StorageManager.getInstance().insert(new Embedding(
                             currentCollection.getId(),
                             insertCommand.getData(),
                             ExecutorUtils.emptyMetadata()
-                    )
-            );
+                    ), vector);
             LOGGER.info("adding {} to index", id);
-            EmbeddersManager.getInstance().getIndex().add(id, vector);
-        } catch(RepositoryException e) {
+        } catch (RepositoryException e) {
             LOGGER.error("Could not insert embedding into collection: {}", e.getMessage());
             return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;
         }
