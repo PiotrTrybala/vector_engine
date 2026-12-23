@@ -2,7 +2,7 @@ package pl.piotrtrybala.database;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.DatabaseEngine;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
@@ -36,7 +36,7 @@ public class Entrypoint {
 
         AuthenticationManager.initialize(config.getAuthConfig());
         MetadataManager.initialize();
-        EmbeddingManager.initialize(config.getEmbedderConfig());
+        EmbeddersManager.initialize(config.getEmbedderConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
     }
@@ -91,7 +91,7 @@ public class Entrypoint {
     }
 
     public static synchronized void shutdown() throws RuntimeException {
-        EmbeddingManager.shutdown();
+        EmbeddersManager.shutdown();
         ConnectionManager.shutdown();
     }
 

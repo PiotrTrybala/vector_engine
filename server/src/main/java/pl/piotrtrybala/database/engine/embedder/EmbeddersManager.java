@@ -4,25 +4,26 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.enums.EmbeddingType;
-import pl.piotrtrybala.database.engine.embedder.impl.EmbeddingIndexImpl;
-import pl.piotrtrybala.database.engine.embedder.impl.TestEmbedder;
+import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndexImpl;
+import pl.piotrtrybala.database.engine.embedder.types.TestEmbedder;
+import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class EmbeddingManager {
+public class EmbeddersManager {
 
-    private static final Logger LOGGER = LogManager.getLogger(EmbeddingManager.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(EmbeddersManager.class.getName());
 
     private EmbeddingIndex index;
 
     private final Map<EmbeddingType, Embedder> embedders;
 
-    private static EmbeddingManager instance;
+    private static EmbeddersManager instance;
 
     private final EntrypointConfig.EmbedderConfig config;
 
-    private EmbeddingManager(EntrypointConfig.EmbedderConfig config) {
+    private EmbeddersManager(EntrypointConfig.EmbedderConfig config) {
         this.config = config;
         this.embedders = new HashMap<>();
         this.embedders.put(EmbeddingType.TEXT, new TestEmbedder(
@@ -42,7 +43,7 @@ public class EmbeddingManager {
         if (instance != null) {
             throw new IllegalStateException("EmbedderManager is already initialized");
         }
-        instance = new EmbeddingManager(config);
+        instance = new EmbeddersManager(config);
     }
 
     public static synchronized void shutdown() {
@@ -57,7 +58,7 @@ public class EmbeddingManager {
         }
     }
 
-    public static synchronized EmbeddingManager getInstance() {
+    public static synchronized EmbeddersManager getInstance() {
         if (instance == null) {
             throw new IllegalStateException("manager should be initialized");
         }

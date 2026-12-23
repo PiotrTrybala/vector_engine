@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.embedder;
+package pl.piotrtrybala.database.engine.storage.index;
 
 import java.io.IOException;
 import java.util.List;
@@ -11,6 +11,4 @@ public interface EmbeddingIndex {
 
     void save(String path) throws IOException;
     record IndexSearchResult(int id, float score) { }
-
-
 }

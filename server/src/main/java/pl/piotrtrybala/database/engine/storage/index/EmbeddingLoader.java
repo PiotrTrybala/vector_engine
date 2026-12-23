@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.embedder;
+package pl.piotrtrybala.database.engine.storage.index;
 
 import java.io.IOException;
 

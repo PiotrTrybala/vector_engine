@@ -6,8 +6,8 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.SelectCommand;
-import pl.piotrtrybala.database.engine.embedder.EmbeddingIndex;
-import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
+import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
@@ -83,7 +83,7 @@ public class SelectCommandHandler implements CommandHandler {
             if (vectorValue != null) {
                 float[] vector = (float[]) vectorValue;
 
-                List<EmbeddingIndex.IndexSearchResult> results = EmbeddingManager.getInstance().getIndex().search(vector, limit);
+                List<EmbeddingIndex.IndexSearchResult> results = EmbeddersManager.getInstance().getIndex().search(vector, limit);
 
                 List<Embedding> embeddings = new ArrayList<>();
 

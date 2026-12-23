@@ -6,7 +6,7 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.types.InsertCommand;
 import pl.piotrtrybala.database.engine.embedder.Embedder;
 import pl.piotrtrybala.database.engine.embedder.EmbedderException;
-import pl.piotrtrybala.database.engine.embedder.EmbeddingManager;
+import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
@@ -43,7 +43,7 @@ public class InsertCommandHandler implements CommandHandler{
         LOGGER.info("inserting new embedding into {}", insertCommand.getCollectionName());
         Embedder embedder = null;
         try {
-            embedder = EmbeddingManager.getInstance().getEmbedder(insertCommand.getType());
+            embedder = EmbeddersManager.getInstance().getEmbedder(insertCommand.getType());
         } catch(EmbedderException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.INVALID_DATATYPE);
         }
@@ -73,7 +73,7 @@ public class InsertCommandHandler implements CommandHandler{
                     )
             );
             LOGGER.info("adding {} to index", id);
-            EmbeddingManager.getInstance().getIndex().add(id, vector);
+            EmbeddersManager.getInstance().getIndex().add(id, vector);
         } catch(RepositoryException e) {
             LOGGER.error("Could not insert embedding into collection: {}", e.getMessage());
             return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;

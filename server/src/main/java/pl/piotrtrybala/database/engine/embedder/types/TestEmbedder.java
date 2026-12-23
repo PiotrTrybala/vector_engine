@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.embedder.impl;
+package pl.piotrtrybala.database.engine.embedder.types;
 
 import pl.piotrtrybala.database.engine.embedder.Embedder;
 

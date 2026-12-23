@@ -1,11 +1,10 @@
-package pl.piotrtrybala.database.engine.embedder.impl;
+package pl.piotrtrybala.database.engine.storage.index;
 
 import com.github.jelmerk.hnswlib.core.DistanceFunctions;
 import com.github.jelmerk.hnswlib.core.Item;
 import com.github.jelmerk.hnswlib.core.hnsw.HnswIndex;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.engine.embedder.EmbeddingIndex;
 
 import java.io.IOException;
 import java.nio.file.Path;
