@@ -79,4 +79,9 @@ public class StorageManager {
     public Collection collection(int userId, String collectionName) throws RepositoryException {
         return this.metadataManager.collections().findById(userId, collectionName).orElseThrow(() -> new RepositoryException("collection was not found"));
     }
+
+    public Collection createCollection(int userId, String collectionName) throws RepositoryException {
+        int id = this.metadataManager.collections().insert(new Collection(userId, collectionName));
+        return this.collection(userId, collectionName);
+    }
 }

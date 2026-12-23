@@ -18,6 +18,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
@@ -56,7 +57,7 @@ public class UpdateCommandHandler implements CommandHandler {
             if (where == null) {
                 List<Embedding> embeddings;
                 try {
-                    embeddings = MetadataManager.getInstance().getEmbeddingRepository().findAll(
+                    embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAll(
                             currentCollection.getId()
                     );
                 } catch (RepositoryException e) {
@@ -67,7 +68,7 @@ public class UpdateCommandHandler implements CommandHandler {
                 try {
                     for (Embedding embedding : embeddings) {
                         embedding.setMetadata(updateCommand.getMetadata());
-                        MetadataManager.getInstance().getEmbeddingRepository().update(embedding);
+                        StorageManager.getInstance().getMetadataManager().embeddings().update(embedding);
                     }
                 } catch (RepositoryException e) {
                     LOGGER.error("Could not update embeddings metadata: {}", e.getMessage());
@@ -82,7 +83,7 @@ public class UpdateCommandHandler implements CommandHandler {
 
                     Embedding embedding = null;
                     try {
-                        Optional<Embedding> e = MetadataManager.getInstance().getEmbeddingRepository().findById(id);
+                        Optional<Embedding> e = StorageManager.getInstance().getMetadataManager().embeddings().findById(id);
                         if (e.isPresent()) {
                             embedding = e.get();
                         }
@@ -96,7 +97,7 @@ public class UpdateCommandHandler implements CommandHandler {
 
                     try {
                         embedding.setMetadata(updateCommand.getMetadata());
-                        MetadataManager.getInstance().getEmbeddingRepository().update(embedding);
+                        StorageManager.getInstance().getMetadataManager().embeddings().update(embedding);
                     } catch (RepositoryException e) {
                         return new ErrorResult(Source.QUERY, Status.NOT_UPDATED, Error.EMBEDDINGS_NOT_UPDATED);
                     }

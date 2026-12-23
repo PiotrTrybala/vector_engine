@@ -6,6 +6,7 @@ import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.enums.SelectType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.SelectCommand;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineContext;
@@ -66,7 +67,7 @@ public class SelectCommandHandler implements CommandHandler {
 
             List<Embedding> embeddings;
             try {
-                embeddings = MetadataManager.getInstance().getEmbeddingRepository().findAllWithPaging(
+                embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAllWithPaging(
                         currentCollection.getId(),
                         limit,
                         offset
@@ -83,13 +84,13 @@ public class SelectCommandHandler implements CommandHandler {
             if (vectorValue != null) {
                 float[] vector = (float[]) vectorValue;
 
-                List<EmbeddingIndex.IndexSearchResult> results = EmbeddersManager.getInstance().getIndex().search(vector, limit);
+                List<EmbeddingIndex.SearchResult> results = StorageManager.getInstance().getEmbeddingIndex().search(vector, limit);
 
                 List<Embedding> embeddings = new ArrayList<>();
 
-                for (EmbeddingIndex.IndexSearchResult result : results) {
+                for (EmbeddingIndex.SearchResult result : results) {
                     try {
-                        Optional<Embedding> embedding = MetadataManager.getInstance().getEmbeddingRepository().findById(result.id());
+                        Optional<Embedding> embedding = StorageManager.getInstance().getMetadataManager().embeddings().findById(result.id());
                         embedding.ifPresent(embeddings::add);
                     } catch (RepositoryException e) {
                         return new ErrorResult(Source.QUERY, Status.NOT_IN_SYNC, Error.NOT_IN_SYNC);

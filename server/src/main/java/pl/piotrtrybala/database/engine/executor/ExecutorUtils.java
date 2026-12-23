@@ -3,6 +3,7 @@ package pl.piotrtrybala.database.engine.executor;
 import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
@@ -21,7 +22,7 @@ public class ExecutorUtils {
     public static Collection selectCollection(EngineContext context, String collectionName) throws ExecutorException {
         if (context.getCurrentCollection() == null) {
             try {
-                Optional<Collection> collection = MetadataManager.getInstance().getCollectionRepository().findById(
+                Optional<Collection> collection = StorageManager.getInstance().getMetadataManager().collections().findById(
                         context.getSession().getUser().getId(),
                         collectionName
                 );

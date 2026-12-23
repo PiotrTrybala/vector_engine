@@ -15,6 +15,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 
 import java.util.List;
@@ -36,11 +37,11 @@ public class CreateCommandHandler implements CommandHandler {
         CreateCommand createCommand = (CreateCommand) command;
         LOGGER.info("creating new collection: {}", createCommand.getName());
         try {
-            MetadataManager.getInstance().getCollectionRepository().insert(new Collection(
-               context.getSession().getUser().getId(),
-               createCommand.getName()
-            ));
-        } catch(RepositoryException e) {
+            StorageManager.getInstance().createCollection(
+                    context.getSession().getUser().getId(),
+                    createCommand.getName()
+            );
+        } catch (RepositoryException e) {
             LOGGER.error("Could not create collection: {}", e.getMessage());
             return new ErrorResult(Source.QUERY, Status.NOT_CREATED, Error.COLLECTION_NOT_CREATED);
         }

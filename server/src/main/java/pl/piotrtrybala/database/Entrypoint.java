@@ -9,6 +9,7 @@ import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.MetadataSchemaLoader;
 import pl.piotrtrybala.database.engine.storage.MetadataManager;
+import pl.piotrtrybala.database.engine.storage.StorageManager;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -35,7 +36,7 @@ public class Entrypoint {
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
 
         AuthenticationManager.initialize(config.getAuthConfig());
-        MetadataManager.initialize();
+        StorageManager.init(config.getEmbedderConfig());
         EmbeddersManager.initialize(config.getEmbedderConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
@@ -91,7 +92,7 @@ public class Entrypoint {
     }
 
     public static synchronized void shutdown() throws RuntimeException {
-        EmbeddersManager.shutdown();
+        StorageManager.shutdown();
         ConnectionManager.shutdown();
     }
 
