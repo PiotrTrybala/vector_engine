@@ -50,7 +50,6 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findByUsername(String username) throws RepositoryException {
         String sql = "SELECT * FROM users WHERE username = ?";
-        LOGGER.info("looking for user with username: {}", username);
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, username);
             try (ResultSet result = stmt.executeQuery()) {

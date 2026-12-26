@@ -34,6 +34,7 @@ public class EmbeddersManager {
             throw new IllegalStateException("EmbedderManager is already initialized");
         }
         instance = new EmbeddersManager(config);
+        LOGGER.info("initializing embedders manager...");
     }
 
     public static synchronized EmbeddersManager getInstance() {

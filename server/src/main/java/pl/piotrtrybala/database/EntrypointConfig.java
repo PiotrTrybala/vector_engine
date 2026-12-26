@@ -1,10 +1,17 @@
 package pl.piotrtrybala.database;
 
 import com.moandjiezana.toml.Toml;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.File;
+import java.nio.file.Path;
 
 public class EntrypointConfig {
+
+    private static final Logger LOGGER = LogManager.getLogger(EntrypointConfig.class);
+
+    public static final String DEFAULT_CONFIG_PATH = "../db.toml";
 
     public static final String DEFAULT_ROOT_PASSWORD = "root";
     public static final String DEFAULT_USERNAME = "admin";
@@ -108,14 +115,11 @@ public class EntrypointConfig {
         }
     }
 
-
     public static final int DEFAULT_EMBEDDING_DIMENSIONS = 4; // dev config
     public static final int DEFAULT_MAX_WRITE_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_CHUNK_BUFFER_SIZE = 4096;
     public static final int DEFAULT_MAX_INDEX_ELEMENT_COUNT = 10000;
     public static final String DEFAULT_EMBEDDINGS_INDEX_PATH = "./emb.data";
-
-    // buffer
     public static class EmbedderConfig {
 
         private int embeddingDimensions;
@@ -203,6 +207,14 @@ public class EntrypointConfig {
 
     public EntrypointConfig(String path) {
         File file = new File(path);
+        LOGGER.info("loading config from {}, {}", path, file.getAbsolutePath());
+        if (file.isDirectory() || !file.exists()) {
+            LOGGER.info("config file not found, loading default");
+            this.engineConfig = new EngineConfig();
+            this.authConfig = new AuthConfig();
+            this.embedderConfig = new EmbedderConfig();
+            return;
+        }
         Toml toml = new Toml().read(file);
 
         try {

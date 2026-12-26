@@ -30,7 +30,8 @@ public class Entrypoint {
     }
 
     public static synchronized void init() throws RuntimeException {
-        Entrypoint.init(null);
+        LOGGER.info("initializing entrypoint...");
+        Entrypoint.init(EntrypointConfig.DEFAULT_CONFIG_PATH);
         Entrypoint.initialized = true;
 
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
@@ -42,15 +43,11 @@ public class Entrypoint {
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
     }
 
-    public static synchronized void init(EntrypointConfig config) {
-        if (config == null) {
-            config = new EntrypointConfig();
-        }
-
+    public static synchronized void init(String path) {
         if (instance == null) {
             instance = new Entrypoint();
-            instance.config = config;
-            instance.engine = new DatabaseEngine(config.getEngineConfig());
+            instance.config = new EntrypointConfig(path);
+            instance.engine = new DatabaseEngine(instance.config.getEngineConfig());
 
             MetadataSchemaLoader loader = new MetadataSchemaLoader();
             try {

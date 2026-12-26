@@ -6,6 +6,7 @@ import com.github.jelmerk.hnswlib.core.hnsw.HnswIndex;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -45,9 +46,20 @@ public class DatabaseEmbeddingIndex implements EmbeddingIndex {
     private static final Logger LOGGER = LogManager.getLogger(DatabaseEmbeddingIndex.class);
 
     private final Object resizeLock = new Object();
-    private final HnswIndex<Integer, float[], DatabaseEmbeddingIndex.IndexItem, Float> index;
+    private HnswIndex<Integer, float[], DatabaseEmbeddingIndex.IndexItem, Float> index;
     private final String path;
     private final int dimensions;
+
+    public DatabaseEmbeddingIndex(String path) {
+        try {
+            this.path = path;
+            this.index = HnswIndex.load(Path.of(path));
+            this.dimensions = this.index.getDimensions();
+        } catch (IOException e) {
+            LOGGER.error("failed to load index: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
 
     public DatabaseEmbeddingIndex(String path, int dimensions, int maxElements, int m, int efConstruction) {
         this.path = path;

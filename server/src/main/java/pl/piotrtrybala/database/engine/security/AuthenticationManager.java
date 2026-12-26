@@ -38,10 +38,11 @@ public class AuthenticationManager {
             throw new IllegalStateException("AuthenticationManager is already initialized");
         }
         instance = new AuthenticationManager();
-
+        LOGGER.info("initializing authentication manager...");
         try {
             Optional<User> user = instance.userRepository.findByUsername("root");
             if (user.isEmpty()) {
+                LOGGER.info("initializing new root user with config password...");
                 User rootUser = new User(
                         "root",
                         config.getRootPassword(),
@@ -53,7 +54,6 @@ public class AuthenticationManager {
         } catch (RepositoryException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     public static synchronized AuthenticationManager getInstance() {

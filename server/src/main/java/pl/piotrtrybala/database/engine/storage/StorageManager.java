@@ -1,14 +1,20 @@
 package pl.piotrtrybala.database.engine.storage;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 import pl.piotrtrybala.database.engine.storage.index.DatabaseEmbeddingIndex;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.util.Optional;
 
 public class StorageManager {
+
+    private static final Logger LOGGER = LogManager.getLogger(StorageManager.class);
 
     private static final int DEFAULT_M = 16;
     private static final int DEFAULT_EF_CONSTRUCTION = 200;
@@ -26,6 +32,7 @@ public class StorageManager {
             throw new IllegalStateException("StorageManager instance is initialized");
         }
         instance = new StorageManager(config);
+        LOGGER.info("initializing storage manager...");
     }
 
     public static synchronized StorageManager getInstance() {
@@ -37,13 +44,16 @@ public class StorageManager {
 
     public synchronized void snapshot() {
         try {
+            LOGGER.info("creating index snapshot...");
             instance.embeddingIndex.save();
         } catch (Exception e) {
+            LOGGER.error("failed to create index snapshot: {}", e.getMessage());
             throw new IllegalStateException("could not create snapshot: " + e.getMessage());
         }
     }
 
     public static synchronized void shutdown() {
+        LOGGER.info("shutting down storage manager...");
         if (instance == null) {
             throw new IllegalStateException("StorageManager is not initialized");
         }
@@ -52,13 +62,21 @@ public class StorageManager {
 
     private StorageManager(EntrypointConfig.EmbedderConfig config) {
         this.config = config;
-        this.embeddingIndex = new DatabaseEmbeddingIndex(
-                config.getEmbeddingsIndexPath(),
-                config.getMaxIndexElementCount(),
-                config.getEmbeddingDimensions(),
-                DEFAULT_M,
-                DEFAULT_EF_CONSTRUCTION
-        );
+
+        File indexFile = new File(config.getEmbeddingsIndexPath());
+        if (indexFile.exists()) {
+            LOGGER.info("found index at {}", config.getEmbeddingsIndexPath());
+            this.embeddingIndex = new DatabaseEmbeddingIndex(config.getEmbeddingsIndexPath());
+        } else {
+            LOGGER.info("no index found, creating new index at {}", config.getEmbeddingsIndexPath());
+            this.embeddingIndex = new DatabaseEmbeddingIndex(
+                    config.getEmbeddingsIndexPath(),
+                    config.getMaxIndexElementCount(),
+                    config.getEmbeddingDimensions(),
+                    DEFAULT_M,
+                    DEFAULT_EF_CONSTRUCTION
+            );
+        }
         this.metadataManager = new MetadataManager();
     }
 
