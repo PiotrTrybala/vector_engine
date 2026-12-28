@@ -7,10 +7,17 @@ public class Payload {
 
     private final EngineContext context;
     private final Command command;
+    private int sequence;
 
     public Payload(EngineContext context, Command command) {
         this.context = context;
         this.command = command;
+    }
+
+    public Payload(EngineContext context, Command command, int sequence) {
+        this.context = context;
+        this.command = command;
+        this.sequence = sequence;
     }
 
     public EngineContext getContext() {

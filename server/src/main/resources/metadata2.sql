@@ -1,6 +1,12 @@
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
+-- info table
+CREATE TABLE IF NOT EXISTS storage_info(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    applied_seq INTEGER NOT NULL DEFAULT 0
+);
+
 -- users table
 CREATE TABLE IF NOT EXISTS users(
     id INTEGER PRIMARY KEY AUTOINCREMENT,

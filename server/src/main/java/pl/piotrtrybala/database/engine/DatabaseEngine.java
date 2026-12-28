@@ -116,7 +116,7 @@ public class DatabaseEngine implements Engine {
 
             List<Command> commands;
             try {
-                char[] source = StandardCharsets.UTF_8.decode(buffer).array();
+                char[] source = StandardCharsets.UTF_8.decode(buffer).toString().toCharArray();
                 commands = parser.parse(source);
             } catch (CommandException e) {
                 LOGGER.error("failed to parse commands: {}", e.getMessage());
@@ -125,6 +125,7 @@ public class DatabaseEngine implements Engine {
                 result.setData(new HashMap<>(Map.of(
                         "message", e.getMessage()
                 )));
+                enableRead(key);
                 context.write(EmbeddingUtils.toBytes(result.getResult()));
                 context.flush();
                 buffer.clear();
@@ -136,7 +137,15 @@ public class DatabaseEngine implements Engine {
             workerPool.submit(() -> {
                 try {
                     for (Command command : finalCommands) {
-                        Result result = this.executor.execute(new Payload(context, command));
+
+                        Result result = null;
+                        if (command.isMutating()){
+                            // append into WAL
+                            result = this.executor.execute(new Payload(context, command, seq));
+                        } else {
+                            result = this.executor.execute(new Payload(context, command));
+                        }
+
                         BaseResult baseResult = (BaseResult) result;
 
                         if ((baseResult.getSource() == Source.HANDSHAKE && baseResult.isHandshakeError())
