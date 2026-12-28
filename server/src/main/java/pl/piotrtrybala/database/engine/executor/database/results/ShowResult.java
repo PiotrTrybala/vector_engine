@@ -4,7 +4,7 @@ import pl.piotrtrybala.database.engine.executor.database.results.base.Result;
 import pl.piotrtrybala.database.engine.executor.database.results.base.BaseResult;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Source;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Status;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 import pl.piotrtrybala.database.engine.storage.types.User;
 
@@ -14,30 +14,30 @@ import java.util.Map;
 
 public class ShowResult extends BaseResult implements Result {
 
-    private Collection collection = null;
+    private Namespace namespace = null;
     private User user = null;
-    private List<Collection> collections = null;
+    private List<Namespace> namespaces = null;
     private List<Embedding> embeddings = null;
 
     public ShowResult() {
         super(Source.QUERY);
     }
 
-    public ShowResult(Collection collection, User user, List<Collection> collections, List<Embedding> embeddings) {
+    public ShowResult(Namespace namespace, User user, List<Namespace> namespaces, List<Embedding> embeddings) {
         super(Source.QUERY);
-        this.collection = collection;
+        this.namespace = namespace;
         this.user = user;
-        this.collections = collections;
+        this.namespaces = namespaces;
         this.embeddings = embeddings;
     }
 
     @Override
     public char[] getResult() {
-        if (collection != null) {
+        if (namespace != null) {
             return ResultBuilder.newBuilder()
                     .status(Status.OK)
                     .data(new HashMap<>(Map.of(
-                            "name", collection.getName()
+                            "name", namespace.getName()
                     )))
                     .build()
                     .toCharArray();
@@ -53,11 +53,11 @@ public class ShowResult extends BaseResult implements Result {
                     .toCharArray();
         }
 
-        if (collections != null) {
+        if (namespaces != null) {
             return ResultBuilder.newBuilder()
                     .status(Status.OK)
                     .data(new HashMap<>(Map.of(
-                            "collections", collections.stream().map(Collection::getName).toList()
+                            "collections", namespaces.stream().map(Namespace::getName).toList()
                     )))
                     .build()
                     .toCharArray();

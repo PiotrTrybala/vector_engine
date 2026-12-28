@@ -2,7 +2,7 @@ package pl.piotrtrybala.database.engine.storage.types;
 
 import java.sql.Timestamp;
 
-public class Collection {
+public class Namespace {
 
     private int id = -1;
     private int userId;
@@ -10,11 +10,11 @@ public class Collection {
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
-    public Collection(int userId, String name) {
+    public Namespace(int userId, String name) {
         this.userId = userId;
         this.name = name;
     }
-    public Collection(int id, int userId, String name, Timestamp createdAt, Timestamp updatedAt) {
+    public Namespace(int id, int userId, String name, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.userId = userId;
         this.name = name;

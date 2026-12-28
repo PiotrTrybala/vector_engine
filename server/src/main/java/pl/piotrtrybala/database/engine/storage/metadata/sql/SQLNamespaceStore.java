@@ -3,34 +3,33 @@ package pl.piotrtrybala.database.engine.storage.metadata.sql;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.NamespaceStore;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class NamespaceStoreImpl implements NamespaceStore {
+public class SQLNamespaceStore implements NamespaceStore {
 
-    public NamespaceStoreImpl() {
-    }
+    public SQLNamespaceStore() {}
 
     @Override
-    public Optional<Collection> findById(Integer id) throws RepositoryException {
+    public Optional<Namespace> findById(Integer id) throws RepositoryException {
 
-        String sql = "SELECT * FROM collections WHERE id = ?";
+        String sql = "SELECT * FROM namespaces WHERE id = ?";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
             try (ResultSet result = stmt.executeQuery()) {
                 if (!result.next()) throw new RepositoryException("failed to retrieve collection: " + id);
-                int userId = result.getInt("uid");
+                int userId = result.getInt("user_id");
                 String name = result.getString("name");
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                return Optional.of(new Collection(id, userId, name, createdAt, updatedAt));
+                return Optional.of(new Namespace(id, userId, name, createdAt, updatedAt));
             }
         } catch (SQLException e) {
             throw new RepositoryException("failed to retrieve collection: " + id);
@@ -38,8 +37,8 @@ public class NamespaceStoreImpl implements NamespaceStore {
     }
 
     @Override
-    public Optional<Collection> findById(int userId, String name) throws RepositoryException {
-        String sql = "SELECT * FROM collections WHERE uid = ? AND name = ?";
+    public Optional<Namespace> findById(int userId, String name) throws RepositoryException {
+        String sql = "SELECT * FROM namespaces WHERE user_id = ? AND name = ?";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, userId);
             stmt.setString(2, name);
@@ -50,7 +49,7 @@ public class NamespaceStoreImpl implements NamespaceStore {
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                return Optional.of(new Collection(id, userId, name, createdAt, updatedAt));
+                return Optional.of(new Namespace(id, userId, name, createdAt, updatedAt));
             }
         } catch (SQLException e) {
             throw new RepositoryException("could not find collection: " + name);
@@ -58,36 +57,36 @@ public class NamespaceStoreImpl implements NamespaceStore {
     }
 
     @Override
-    public List<Collection> findAll() throws RepositoryException {
-        return List.of();
+    public List<Namespace> findAll() throws RepositoryException {
+        throw new RepositoryException("not implemented");
     }
 
     @Override
-    public List<Collection> findAll(int userId) throws RepositoryException {
+    public List<Namespace> findAll(int userId) throws RepositoryException {
 
-        String sql = "SELECT * FROM collections WHERE uid = ?";
+        String sql = "SELECT * FROM namespaces WHERE user_id = ?";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
-            List<Collection> collections = new ArrayList<>();
+            List<Namespace> namespaces = new ArrayList<>();
 
             stmt.setInt(1, userId);
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("could not retrieve collections");
+                if (!result.next()) throw new RepositoryException("could not retrieve namespaces");
                 int id = result.getInt("id");
                 String name = result.getString("name");
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
-                collections.add(new Collection(id, userId, name, createdAt, updatedAt));
+                namespaces.add(new Namespace(id, userId, name, createdAt, updatedAt));
             }
 
-            return collections;
+            return namespaces;
         } catch (SQLException e) {
-            throw new RepositoryException("failed to retrieve collections");
+            throw new RepositoryException("failed to retrieve namespaces");
         }
     }
 
     @Override
-    public Integer insert(Collection entity) throws RepositoryException {
-        String sql = "INSERT INTO collections(uid, name) VALUES (?, ?) RETURNING id, created_at, updated_at;";
+    public Integer insert(Namespace entity) throws RepositoryException {
+        String sql = "INSERT INTO namespaces(user_id, name) VALUES (?, ?) RETURNING id, created_at, updated_at;";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -105,8 +104,8 @@ public class NamespaceStoreImpl implements NamespaceStore {
     }
 
     @Override
-    public boolean update(Collection entity) throws RepositoryException {
-        String sql = "UPDATE collections SET uid = ? WHERE id = ?";
+    public boolean update(Namespace entity) throws RepositoryException {
+        String sql = "UPDATE namespaces SET user_id = ? WHERE id = ?";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, entity.getUserId());
             stmt.setString(2, entity.getName());
@@ -119,7 +118,7 @@ public class NamespaceStoreImpl implements NamespaceStore {
 
     @Override
     public boolean delete(Integer id) throws RepositoryException {
-        String sql = "DELETE FROM collections WHERE id = ?";
+        String sql = "DELETE FROM namespaces WHERE id = ?";
         try (PreparedStatement stmt = ConnectionManager.getConnection().prepareStatement(sql)) {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
@@ -130,7 +129,7 @@ public class NamespaceStoreImpl implements NamespaceStore {
 
     @Override
     public void delete(int userId, String name) throws RepositoryException {
-        String sql = "DELETE FROM collection WHERE uid = ? AND name = ?";
+        String sql = "DELETE FROM collection WHERE user_id = ? AND name = ?";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, userId);
             stmt.setString(2, name);

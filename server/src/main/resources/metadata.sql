@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS u_groups
     PRIMARY KEY (uid, gid)
 );
 
-CREATE TABLE IF NOT EXISTS collections
+CREATE TABLE IF NOT EXISTS namespaces
 (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     uid        INTEGER   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -60,10 +60,10 @@ CREATE TABLE IF NOT EXISTS collections
 
 CREATE TRIGGER IF NOT EXISTS update_collections_timestamp
     AFTER UPDATE
-    ON collections
+    ON namespaces
     FOR EACH ROW
 BEGIN
-    UPDATE collections
+    UPDATE namespaces
     SET updated_at = CURRENT_TIMESTAMP
     WHERE id = OLD.id;
 END;
@@ -71,7 +71,7 @@ END;
 CREATE TABLE IF NOT EXISTS embeddings
 (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    cid           INTEGER   NOT NULL REFERENCES collections (id) ON DELETE CASCADE,
+    cid           INTEGER   NOT NULL REFERENCES namespaces (id) ON DELETE CASCADE,
     content       BLOB      NOT NULL,
     content_hash  TEXT      NOT NULL,
     metadata      BLOB,

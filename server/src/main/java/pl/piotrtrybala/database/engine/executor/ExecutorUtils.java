@@ -3,7 +3,7 @@ package pl.piotrtrybala.database.engine.executor;
 import pl.piotrtrybala.database.engine.EngineContext;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.nio.charset.StandardCharsets;
@@ -18,10 +18,10 @@ public class ExecutorUtils {
         return StandardCharsets.UTF_8.encode(str).array();
     }
 
-    public static Collection selectCollection(EngineContext context, String collectionName) throws ExecutorException {
+    public static Namespace selectCollection(EngineContext context, String collectionName) throws ExecutorException {
         if (context.getCurrentCollection() == null) {
             try {
-                Optional<Collection> collection = StorageManager.getInstance().getMetadataManager().collections().findById(
+                Optional<Namespace> collection = StorageManager.getInstance().getMetadataManager().collections().findById(
                         context.getSession().getUser().getId(),
                         collectionName
                 );

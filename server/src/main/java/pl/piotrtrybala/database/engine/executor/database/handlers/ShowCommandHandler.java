@@ -15,7 +15,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.util.List;
@@ -35,13 +35,13 @@ public class ShowCommandHandler implements CommandHandler {
 
         UseTarget useTarget = showCommand.getUseTarget();
 
-        Collection collection = context.getCurrentCollection();
+        Namespace namespace = context.getCurrentCollection();
 
         if (useTarget == UseTarget.COLLECTION) {
-            if (collection == null) {
+            if (namespace == null) {
                 return "Collection not selected"::toCharArray;
             }
-            return new ShowResult(collection, null, null, null);
+            return new ShowResult(namespace, null, null, null);
         }
 
         if (useTarget == UseTarget.USER) {
@@ -49,21 +49,21 @@ public class ShowCommandHandler implements CommandHandler {
         }
 
         if (useTarget == UseTarget.COLLECTIONS) {
-            List<Collection> collectionList;
+            List<Namespace> namespaceList;
             try {
-                collectionList = StorageManager.getInstance().getMetadataManager().collections().findAll(context.getSession().getUser().getId());
+                namespaceList = StorageManager.getInstance().getMetadataManager().collections().findAll(context.getSession().getUser().getId());
             } catch(RepositoryException e) {
                 return "Could not retrieve collections"::toCharArray;
             }
-            return new ShowResult(null, null, collectionList, null);
+            return new ShowResult(null, null, namespaceList, null);
         }
-        if (collection == null) {
+        if (namespace == null) {
             return "Current collection is not selected"::toCharArray;
         }
         List<Embedding> embeddings = null;
 
         try {
-            embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAll(collection.getId());
+            embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAll(namespace.getId());
         } catch(RepositoryException e) {
             return "Could not list embeddings from current collection"::toCharArray;
         }

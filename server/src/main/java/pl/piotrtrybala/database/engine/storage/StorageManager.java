@@ -8,7 +8,7 @@ import pl.piotrtrybala.database.engine.storage.index.DatabaseEmbeddingIndex;
 import pl.piotrtrybala.database.engine.storage.metadata.MetadataManager;
 import pl.piotrtrybala.database.engine.storage.metadata.MetadataSchemaLoader;
 import pl.piotrtrybala.database.engine.storage.metadata.SchemaLoader;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.io.File;
@@ -108,12 +108,12 @@ public class StorageManager {
         return id;
     }
 
-    public Collection collection(int userId, String collectionName) throws RepositoryException {
+    public Namespace collection(int userId, String collectionName) throws RepositoryException {
         return this.metadataManager.collections().findById(userId, collectionName).orElseThrow(() -> new RepositoryException("collection was not found"));
     }
 
-    public Collection createCollection(int userId, String collectionName) throws RepositoryException {
-        int id = this.metadataManager.collections().insert(new Collection(userId, collectionName));
+    public Namespace createCollection(int userId, String collectionName) throws RepositoryException {
+        int id = this.metadataManager.collections().insert(new Namespace(userId, collectionName));
         return this.collection(userId, collectionName);
     }
 }

@@ -8,7 +8,7 @@ import pl.piotrtrybala.database.engine.security.session.Session;
 import pl.piotrtrybala.database.engine.security.session.impl.SessionManagerImpl;
 import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.sql.GroupStoreImpl;
+import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLGroupStore;
 import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLUserStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.GroupStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.UserStore;
@@ -30,7 +30,7 @@ public class AuthenticationManager {
     private AuthenticationManager() {
         this.sessionManager = new SessionManagerImpl();
         this.userRepository = new SQLUserStore();
-        this.groupRepository = new GroupStoreImpl();
+        this.groupRepository = new SQLGroupStore();
     }
 
     public static synchronized void initialize(EntrypointConfig.AuthConfig config) {

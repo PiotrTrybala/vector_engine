@@ -3,7 +3,7 @@ package pl.piotrtrybala.database.engine;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.engine.security.session.Session;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.User;
 
 import java.io.IOException;
@@ -26,7 +26,7 @@ public class EngineContext {
 
     private volatile SelectionKey key;
     private volatile Session session = null;
-    private volatile Collection currentCollection = null;
+    private volatile Namespace currentNamespace = null;
 
     private volatile boolean isHandshake = false;
     private volatile boolean isQuery = false;
@@ -59,12 +59,12 @@ public class EngineContext {
         this.session = Session.create(user);
     }
 
-    public Collection getCurrentCollection() {
-        return currentCollection;
+    public Namespace getCurrentCollection() {
+        return currentNamespace;
     }
 
-    public void setCurrentCollection(Collection collection) {
-        this.currentCollection = collection;
+    public void setCurrentCollection(Namespace namespace) {
+        this.currentNamespace = namespace;
     }
 
     public boolean isHandshake() {

@@ -15,7 +15,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 
 import java.util.List;
 
@@ -36,7 +36,7 @@ public class UseCommandHandler implements CommandHandler {
         UseCommand useCommand = (UseCommand) command;
 
         try {
-            Collection collection = StorageManager.getInstance().collection(
+            Namespace namespace = StorageManager.getInstance().collection(
                     context.getSession().getUser().getId(),
                     useCommand.getCollectionName()
             );

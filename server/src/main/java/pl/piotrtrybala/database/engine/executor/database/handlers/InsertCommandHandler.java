@@ -20,7 +20,7 @@ import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.util.List;
@@ -48,14 +48,14 @@ public class InsertCommandHandler implements CommandHandler {
             return new ErrorResult(Source.QUERY, Status.NOT_IMPLEMENTED, Error.INVALID_DATATYPE);
         }
 
-        Collection currentCollection = null;
+        Namespace currentNamespace = null;
         try {
-            currentCollection = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
+            currentNamespace = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
         } catch (ExecutorException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
-        if (currentCollection == null) {
+        if (currentNamespace == null) {
             LOGGER.error("Could not find collection: {}", insertCommand.getCollectionName());
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
@@ -67,7 +67,7 @@ public class InsertCommandHandler implements CommandHandler {
             LOGGER.info("creating new embedding vector");
 
             id = StorageManager.getInstance().insert(new Embedding(
-                            currentCollection.getId(),
+                            currentNamespace.getId(),
                             insertCommand.getData(),
                             ExecutorUtils.emptyMetadata()
                     ), vector);

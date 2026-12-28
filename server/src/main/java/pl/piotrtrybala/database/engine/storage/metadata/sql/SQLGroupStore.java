@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class GroupStoreImpl implements GroupStore {
+public class SQLGroupStore implements GroupStore {
 
-    public GroupStoreImpl() {}
+    public SQLGroupStore() {}
 
     @Override
     public Optional<Group> findById(Integer id) throws RepositoryException {
@@ -27,7 +27,7 @@ public class GroupStoreImpl implements GroupStore {
                 if (!result.next()) throw new RepositoryException("could not found group: " + id);
 
                 String name = result.getString("name");
-                String rawPerms = result.getString("perms");
+                String rawPerms = result.getString("permissions");
                 IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
                     permissions = permissions.parse(rawPerms);
@@ -56,7 +56,7 @@ public class GroupStoreImpl implements GroupStore {
                 if (!result.next()) throw new RepositoryException("could not found user: " + name);
 
                 int id = result.getInt("id");
-                String rawPerms = result.getString("perms");
+                String rawPerms = result.getString("permissions");
                 IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
                     permissions = permissions.parse(rawPerms);
@@ -83,7 +83,7 @@ public class GroupStoreImpl implements GroupStore {
                 while(result.next()) {
                     int id = result.getInt("id");
                     String name = result.getString("name");
-                    String rawPerms = result.getString("perms");
+                    String rawPerms = result.getString("permissions");
                     IPermissions<String, String> permissions = new GroupedPermissions();
                     try {
                         permissions = permissions.parse(rawPerms);
@@ -104,7 +104,7 @@ public class GroupStoreImpl implements GroupStore {
 
     @Override
     public Integer insert(Group entity) throws RepositoryException {
-        String sql = "INSERT INTO groups(name, perms) VALUES (?, ?) RETURNING id;";
+        String sql = "INSERT INTO groups(name, permissions) VALUES (?, ?) RETURNING id;";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, entity.getName());
             stmt.setString(2, entity.getPermissions().save());
@@ -120,7 +120,7 @@ public class GroupStoreImpl implements GroupStore {
 
     @Override
     public boolean update(Group entity) throws RepositoryException {
-        String sql = "UPDATE groups SET name = ?, perms = ? WHERE id = ?;";
+        String sql = "UPDATE groups SET name = ?, permissions = ? WHERE id = ?;";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, entity.getName());
             stmt.setString(2, entity.getPermissions().save());

@@ -20,7 +20,7 @@ import pl.piotrtrybala.database.engine.security.middleware.Middleware;
 import pl.piotrtrybala.database.engine.security.middleware.PermissionMiddleware;
 import pl.piotrtrybala.database.engine.security.permissions.Permission;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.types.Collection;
+import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.util.ArrayList;
@@ -49,14 +49,14 @@ public class SelectCommandHandler implements CommandHandler {
         int limit = selectCommand.getLimit();
         int offset = selectCommand.getOffset();
 
-        Collection currentCollection = null;
+        Namespace currentNamespace = null;
         try {
-            currentCollection = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
+            currentNamespace = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
         } catch (ExecutorException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
-        if (currentCollection == null) {
+        if (currentNamespace == null) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
@@ -66,7 +66,7 @@ public class SelectCommandHandler implements CommandHandler {
             List<Embedding> embeddings;
             try {
                 embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAllWithPagination(
-                        currentCollection.getId(),
+                        currentNamespace.getId(),
                         limit,
                         offset
                 );
