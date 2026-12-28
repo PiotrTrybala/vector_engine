@@ -2,9 +2,9 @@ package pl.piotrtrybala.database.engine.storage.impl;
 
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.repositories.GroupRepository;
-import pl.piotrtrybala.database.engine.storage.repositories.UserGroupRepository;
-import pl.piotrtrybala.database.engine.storage.repositories.UserRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserGroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserRepository;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 import pl.piotrtrybala.database.engine.storage.types.User;
 

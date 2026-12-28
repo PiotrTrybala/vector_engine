@@ -2,7 +2,7 @@ package pl.piotrtrybala.database.engine.storage.impl;
 
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.repositories.CollectionRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.CollectionRepository;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 
 import java.sql.*;

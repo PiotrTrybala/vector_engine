@@ -10,8 +10,8 @@ import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.impl.GroupRepositoryImpl;
 import pl.piotrtrybala.database.engine.storage.impl.UserRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.repositories.GroupRepository;
-import pl.piotrtrybala.database.engine.storage.repositories.UserRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserRepository;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 import pl.piotrtrybala.database.engine.storage.types.User;
 

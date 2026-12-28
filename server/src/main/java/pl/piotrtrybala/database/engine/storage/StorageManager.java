@@ -5,12 +5,15 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 import pl.piotrtrybala.database.engine.storage.index.DatabaseEmbeddingIndex;
+import pl.piotrtrybala.database.engine.storage.metadata.MetadataManager;
+import pl.piotrtrybala.database.engine.storage.metadata.MetadataSchemaLoader;
+import pl.piotrtrybala.database.engine.storage.metadata.SchemaLoader;
 import pl.piotrtrybala.database.engine.storage.types.Collection;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.io.File;
-import java.nio.file.Path;
-import java.util.Optional;
+import java.io.IOException;
+import java.sql.SQLException;
 
 public class StorageManager {
 
@@ -20,6 +23,8 @@ public class StorageManager {
     private static final int DEFAULT_EF_CONSTRUCTION = 200;
 
     private static StorageManager instance;
+
+    private final SchemaLoader schemaLoader;
 
     private final EmbeddingIndex embeddingIndex;
     private final MetadataManager metadataManager;
@@ -62,6 +67,7 @@ public class StorageManager {
 
     private StorageManager(EntrypointConfig.EmbedderConfig config) {
         this.config = config;
+        this.schemaLoader = new MetadataSchemaLoader();
 
         File indexFile = new File(config.getEmbeddingsIndexPath());
         if (indexFile.exists()) {
@@ -77,6 +83,14 @@ public class StorageManager {
                     DEFAULT_EF_CONSTRUCTION
             );
         }
+
+        try {
+            schemaLoader.load();
+        } catch(SQLException | IOException e) {
+            LOGGER.error("could not load metadata schema: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
+
         this.metadataManager = new MetadataManager();
     }
 

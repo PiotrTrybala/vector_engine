@@ -6,7 +6,7 @@ import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.repositories.EmbeddingRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.EmbeddingRepository;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.sql.*;

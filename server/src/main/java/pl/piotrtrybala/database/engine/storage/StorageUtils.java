@@ -43,7 +43,7 @@ public class StorageUtils {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();
 
-        int blockDepth = 0; // Tracks BEGIN ... END depth inside triggers/blocks
+        int blockDepth = 0;
         boolean inSingleQuote = false;
         boolean inDoubleQuote = false;
         boolean inLineComment = false;

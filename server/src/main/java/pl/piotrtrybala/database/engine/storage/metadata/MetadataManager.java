@@ -1,9 +1,9 @@
-package pl.piotrtrybala.database.engine.storage;
+package pl.piotrtrybala.database.engine.storage.metadata;
 
 import pl.piotrtrybala.database.engine.storage.impl.CollectionRepositoryImpl;
 import pl.piotrtrybala.database.engine.storage.impl.EmbeddingRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.repositories.CollectionRepository;
-import pl.piotrtrybala.database.engine.storage.repositories.EmbeddingRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.CollectionRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.EmbeddingRepository;
 
 public class MetadataManager {
 

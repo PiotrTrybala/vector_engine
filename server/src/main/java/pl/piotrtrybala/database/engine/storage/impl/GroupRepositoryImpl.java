@@ -4,7 +4,7 @@ import pl.piotrtrybala.database.engine.security.IPermissions;
 import pl.piotrtrybala.database.engine.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.repositories.GroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 
 import java.sql.*;

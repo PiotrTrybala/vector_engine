@@ -1,4 +1,6 @@
-package pl.piotrtrybala.database.engine.storage;
+package pl.piotrtrybala.database.engine.storage.metadata.repositories;
+
+import pl.piotrtrybala.database.engine.storage.RepositoryException;
 
 import java.util.List;
 import java.util.Optional;
