@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.storage.impl;
+package pl.piotrtrybala.database.engine.storage.metadata.sql;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -15,12 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public class EmbeddingStoreImpl implements EmbeddingStore {
+public class SQLEmbeddingStore implements EmbeddingStore {
 
-    private final Logger LOGGER = LogManager.getLogger(EmbeddingStoreImpl.class.getName());
+    private final Logger LOGGER = LogManager.getLogger(SQLEmbeddingStore.class.getName());
 
-    public EmbeddingStoreImpl() {
-    }
+    public SQLEmbeddingStore() {}
 
     @Override
     public Optional<Embedding> findById(Integer id) throws RepositoryException {
@@ -53,16 +52,16 @@ public class EmbeddingStoreImpl implements EmbeddingStore {
 
     @Override
     public List<Embedding> findAll() throws RepositoryException {
-        return List.of();
+        throw new RepositoryException("not implemented");
     }
 
     @Override
-    public List<Embedding> findAll(int collectionId) throws RepositoryException {
-        String sql = "SELECT * FROM embeddings WHERE cid = ?";
+    public List<Embedding> findAll(int namespaceId) throws RepositoryException {
+        String sql = "SELECT * FROM embeddings WHERE namespace_id = ?";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             List<Embedding> embeddings = new ArrayList<>();
-            stmt.setInt(1, collectionId);
+            stmt.setInt(1, namespaceId);
 
             try (ResultSet result = stmt.executeQuery()) {
                 while (result.next()) {
@@ -85,12 +84,12 @@ public class EmbeddingStoreImpl implements EmbeddingStore {
     }
 
     @Override
-    public List<Embedding> findAllWithPaging(int collectionId, int limit, int offset) throws RepositoryException {
-        String sql = "SELECT * FROM embeddings WHERE cid = ? and id > ? limit ?";
+    public List<Embedding> findAllWithPagination(int namespaceId, int limit, int offset) throws RepositoryException {
+        String sql = "SELECT * FROM embeddings WHERE namespace_id = ? and id > ? limit ?";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             List<Embedding> embeddings = new ArrayList<>();
-            stmt.setInt(1, collectionId);
+            stmt.setInt(1, namespaceId);
             stmt.setInt(2, offset);
             stmt.setInt(3, limit);
 
@@ -116,7 +115,7 @@ public class EmbeddingStoreImpl implements EmbeddingStore {
 
     @Override
     public Integer insert(Embedding entity) throws RepositoryException {
-        String sql = "INSERT INTO embeddings(cid, content, content_hash, metadata, metadata_hash) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at;";
+        String sql = "INSERT INTO embeddings(namespace_id, content, content_hash, metadata, metadata_hash) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at;";
 
         byte[] content = entity.getContent();
         HashMap<String, Object> metadata = entity.getMetadata();
@@ -125,7 +124,7 @@ public class EmbeddingStoreImpl implements EmbeddingStore {
         String metadataHash = EmbeddingUtils.sha256hash(parsedMetadata);
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setInt(1, entity.getCollectionId());
+            stmt.setInt(1, entity.getNamespaceId());
             stmt.setBytes(2, entity.getContent());
             stmt.setString(3, contentHash);
             stmt.setBytes(4, parsedMetadata);
@@ -144,13 +143,13 @@ public class EmbeddingStoreImpl implements EmbeddingStore {
 
     @Override
     public boolean update(Embedding entity) throws RepositoryException {
-        String sql = "UPDATE embeddings SET cid = ?, content = ?, content_hash = ?, metadata = ?, metadata_hash = ? WHERE id = ?";
+        String sql = "UPDATE embeddings SET namespace_id = ?, content = ?, content_hash = ?, metadata = ?, metadata_hash = ? WHERE id = ?";
         String contentHash = EmbeddingUtils.sha256hash(entity.getContent());
         byte[] parsedMetadata = StorageUtils.save(entity.getMetadata());
         String metadataHash = EmbeddingUtils.sha256hash(parsedMetadata);
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, entity.getCollectionId());
+            stmt.setInt(1, entity.getNamespaceId());
             stmt.setBytes(2, entity.getContent());
             stmt.setString(3, contentHash);
             stmt.setBytes(4, parsedMetadata);

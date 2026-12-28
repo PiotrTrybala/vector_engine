@@ -9,7 +9,7 @@ import java.util.HashMap;
 public class Embedding {
 
     private int id = -1;
-    private int collectionId;
+    private int namespaceId;
     private byte[] content;
     private String contentHash;
     private HashMap<String, Object> metadata;
@@ -17,16 +17,16 @@ public class Embedding {
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
-    public Embedding(int collectionId, byte[] content, HashMap<String, Object> metadata) {
-        this.collectionId = collectionId;
+    public Embedding(int namespaceId, byte[] content, HashMap<String, Object> metadata) {
+        this.namespaceId = namespaceId;
         this.content = content;
         this.metadata = metadata;
     }
 
 
-    public Embedding(int id, int collectionId, byte[] content, String contentHash, HashMap<String, Object> metadata, String metadataHash, Timestamp createdAt, Timestamp updatedAt) {
+    public Embedding(int id, int namespaceId, byte[] content, String contentHash, HashMap<String, Object> metadata, String metadataHash, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
-        this.collectionId = collectionId;
+        this.namespaceId = namespaceId;
         this.content = content;
         this.contentHash = contentHash;
         this.metadata = metadata;
@@ -44,12 +44,12 @@ public class Embedding {
         this.id = id;
     }
 
-    public int getCollectionId() {
-        return collectionId;
+    public int getNamespaceId() {
+        return namespaceId;
     }
 
-    public void setCollectionId(int collectionId) {
-        this.collectionId = collectionId;
+    public void setNamespaceId(int namespaceId) {
+        this.namespaceId = namespaceId;
     }
 
     public byte[] getContent() {

@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.storage.impl;
+package pl.piotrtrybala.database.engine.storage.metadata.sql;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

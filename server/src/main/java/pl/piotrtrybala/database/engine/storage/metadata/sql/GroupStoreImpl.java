@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.storage.impl;
+package pl.piotrtrybala.database.engine.storage.metadata.sql;
 
 import pl.piotrtrybala.database.engine.security.IPermissions;
 import pl.piotrtrybala.database.engine.security.permissions.GroupedPermissions;

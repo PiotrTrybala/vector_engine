@@ -65,7 +65,7 @@ public class SelectCommandHandler implements CommandHandler {
 
             List<Embedding> embeddings;
             try {
-                embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAllWithPaging(
+                embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAllWithPagination(
                         currentCollection.getId(),
                         limit,
                         offset
