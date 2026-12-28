@@ -9,7 +9,7 @@ import pl.piotrtrybala.database.engine.security.session.impl.SessionManagerImpl;
 import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.metadata.sql.GroupStoreImpl;
-import pl.piotrtrybala.database.engine.storage.metadata.sql.UserStoreImpl;
+import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLUserStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.GroupStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.UserStore;
 import pl.piotrtrybala.database.engine.storage.types.Group;
@@ -29,7 +29,7 @@ public class AuthenticationManager {
 
     private AuthenticationManager() {
         this.sessionManager = new SessionManagerImpl();
-        this.userRepository = new UserStoreImpl();
+        this.userRepository = new SQLUserStore();
         this.groupRepository = new GroupStoreImpl();
     }
 

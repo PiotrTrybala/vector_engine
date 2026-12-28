@@ -14,9 +14,9 @@ import java.sql.*;
 import java.util.List;
 import java.util.Optional;
 
-public class UserStoreImpl implements UserStore {
+public class SQLUserStore implements UserStore {
 
-    private static final Logger LOGGER = LogManager.getLogger(UserStoreImpl.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(SQLUserStore.class.getName());
 
     @Override
     public Optional<User> findById(Integer id) throws RepositoryException {
@@ -29,7 +29,7 @@ public class UserStoreImpl implements UserStore {
                 String username = result.getString("username");
                 String password = result.getString("password");
                 boolean root = result.getBoolean("root");
-                String rawPerms = result.getString("perms");
+                String rawPerms = result.getString("permissions");
                 IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
                     permissions = permissions.parse(rawPerms);
@@ -57,7 +57,7 @@ public class UserStoreImpl implements UserStore {
                 int id = result.getInt("id");
                 String password = result.getString("password");
                 boolean root = result.getBoolean("root");
-                String rawPerms = result.getString("perms");
+                String rawPerms = result.getString("permissions");
                 IPermissions<String, String> permissions = new GroupedPermissions();
                 try {
                     permissions = permissions.parse(rawPerms);

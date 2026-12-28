@@ -14,6 +14,7 @@ public class Embedding {
     private String contentHash;
     private HashMap<String, Object> metadata;
     private String metadataHash;
+    private boolean tombstone;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
@@ -24,13 +25,14 @@ public class Embedding {
     }
 
 
-    public Embedding(int id, int namespaceId, byte[] content, String contentHash, HashMap<String, Object> metadata, String metadataHash, Timestamp createdAt, Timestamp updatedAt) {
+    public Embedding(int id, int namespaceId, byte[] content, String contentHash, HashMap<String, Object> metadata, String metadataHash, boolean tombstone, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.namespaceId = namespaceId;
         this.content = content;
         this.contentHash = contentHash;
         this.metadata = metadata;
         this.metadataHash = metadataHash;
+        this.tombstone = tombstone;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -85,6 +87,14 @@ public class Embedding {
 
     public void setMetadataHash(String metadataHash) {
         this.metadataHash = metadataHash;
+    }
+
+    public boolean isTombstone() {
+        return tombstone;
+    }
+
+    public void setTombstone(boolean tombstoneFlag) {
+        this.tombstone = tombstoneFlag;
     }
 
     public Timestamp getCreatedAt() {

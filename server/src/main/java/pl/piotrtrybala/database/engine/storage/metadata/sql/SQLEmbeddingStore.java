@@ -37,10 +37,11 @@ public class SQLEmbeddingStore implements EmbeddingStore {
                 String contentHash = result.getString("content_hash");
                 HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                 String metadataHash = result.getString("metadata_hash");
+                boolean tombstone = result.getBoolean("tombstone_flag");
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                return Optional.of(new Embedding(id, collectionId, content, contentHash, metadata, metadataHash, createdAt, updatedAt));
+                return Optional.of(new Embedding(id, collectionId, content, contentHash, metadata, metadataHash, tombstone, createdAt, updatedAt));
             } else {
                 throw new RepositoryException("embedding could not be found");
             }
@@ -70,10 +71,11 @@ public class SQLEmbeddingStore implements EmbeddingStore {
                     String contentHash = result.getString("content_hash");
                     HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                     String metadataHash = result.getString("metadata_hash");
+                    boolean tombstone = result.getBoolean("tombstone_flag");
                     Timestamp createdAt = result.getTimestamp("created_at");
                     Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                    embeddings.add(new Embedding(id, collectionId, content, contentHash, metadata, metadataHash, createdAt, updatedAt));
+                    embeddings.add(new Embedding(id, namespaceId, content, contentHash, metadata, metadataHash, tombstone, createdAt, updatedAt));
                 }
             }
 
@@ -100,10 +102,11 @@ public class SQLEmbeddingStore implements EmbeddingStore {
                     String contentHash = result.getString("content_hash");
                     HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
                     String metadataHash = result.getString("metadata_hash");
+                    boolean tombstone = result.getBoolean("tombstone_flag");
                     Timestamp createdAt = result.getTimestamp("created_at");
                     Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                    embeddings.add(new Embedding(id, collectionId, content, contentHash, metadata, metadataHash, createdAt, updatedAt));
+                    embeddings.add(new Embedding(id, namespaceId, content, contentHash, metadata, metadataHash, tombstone, createdAt, updatedAt));
                 }
             }
 
@@ -115,7 +118,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public Integer insert(Embedding entity) throws RepositoryException {
-        String sql = "INSERT INTO embeddings(namespace_id, content, content_hash, metadata, metadata_hash) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at;";
+        String sql = "INSERT INTO embeddings(namespace_id, content, content_hash, metadata, metadata_hash, tombstone_flag) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at;";
 
         byte[] content = entity.getContent();
         HashMap<String, Object> metadata = entity.getMetadata();
@@ -129,6 +132,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
             stmt.setString(3, contentHash);
             stmt.setBytes(4, parsedMetadata);
             stmt.setString(5, metadataHash);
+            stmt.setBoolean(6, false);
 
             try (ResultSet inserted = stmt.executeQuery()) {
                 if (!inserted.next()) {
@@ -143,7 +147,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public boolean update(Embedding entity) throws RepositoryException {
-        String sql = "UPDATE embeddings SET namespace_id = ?, content = ?, content_hash = ?, metadata = ?, metadata_hash = ? WHERE id = ?";
+        String sql = "UPDATE embeddings SET namespace_id = ?, content = ?, content_hash = ?, metadata = ?, metadata_hash = ?, tombstone_flag = ? WHERE id = ?";
         String contentHash = EmbeddingUtils.sha256hash(entity.getContent());
         byte[] parsedMetadata = StorageUtils.save(entity.getMetadata());
         String metadataHash = EmbeddingUtils.sha256hash(parsedMetadata);
@@ -155,6 +159,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
             stmt.setBytes(4, parsedMetadata);
             stmt.setString(5, metadataHash);
             stmt.setInt(6, entity.getId());
+            stmt.setBoolean(7, entity.isTombstone());
 
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
