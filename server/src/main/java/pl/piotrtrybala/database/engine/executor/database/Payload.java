@@ -27,4 +27,8 @@ public class Payload {
     public Command getCommand() {
         return command;
     }
+
+    public int getSequence() {
+        return sequence;
+    }
 }
