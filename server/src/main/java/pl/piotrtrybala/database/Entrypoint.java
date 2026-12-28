@@ -29,9 +29,9 @@ public class Entrypoint {
 
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
 
-        AuthenticationManager.initialize(config.getAuthConfig());
         StorageManager.init(config.getEmbedderConfig());
         EmbeddersManager.initialize(config.getEmbedderConfig());
+        AuthenticationManager.initialize(config.getAuthConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
     }

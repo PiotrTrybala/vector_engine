@@ -44,7 +44,7 @@ public class SQLUserStore implements UserStore {
         } catch (SQLException e) {
             return Optional.empty();
         } catch (Exception e) {
-            throw new RepositoryException("failed to parse perms: " + e.getMessage());
+            throw new RepositoryException("failed to parse permissions: " + e.getMessage());
         }
     }
     @Override
@@ -81,7 +81,7 @@ public class SQLUserStore implements UserStore {
 
     @Override
     public Integer insert(User entity) throws RepositoryException {
-        String sql = "INSERT INTO users(username, password, root, perms) VALUES (?, ?, ?, ?) RETURNING id;";
+        String sql = "INSERT INTO users(username, password, root, permissions) VALUES (?, ?, ?, ?) RETURNING id;";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, entity.getUsername());
             stmt.setString(2, entity.getPassword());
@@ -103,7 +103,7 @@ public class SQLUserStore implements UserStore {
     @Override
     public boolean update(User entity) throws RepositoryException {
 
-        String sql = "UPDATE users SET username = ?, password = ?, root = ?, perms = ? WHERE id = ?";
+        String sql = "UPDATE users SET username = ?, password = ?, root = ?, permissions = ? WHERE id = ?";
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, entity.getUsername());
             stmt.setString(2, entity.getPassword());
