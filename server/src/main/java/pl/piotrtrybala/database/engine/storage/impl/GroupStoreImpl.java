@@ -4,7 +4,7 @@ import pl.piotrtrybala.database.engine.security.IPermissions;
 import pl.piotrtrybala.database.engine.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.GroupStore;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 
 import java.sql.*;
@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class GroupRepositoryImpl implements GroupRepository {
+public class GroupStoreImpl implements GroupStore {
 
-    public GroupRepositoryImpl() {}
+    public GroupStoreImpl() {}
 
     @Override
     public Optional<Group> findById(Integer id) throws RepositoryException {

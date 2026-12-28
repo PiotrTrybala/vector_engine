@@ -7,16 +7,16 @@ import pl.piotrtrybala.database.engine.security.PermissionsException;
 import pl.piotrtrybala.database.engine.security.permissions.GroupedPermissions;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.UserStore;
 import pl.piotrtrybala.database.engine.storage.types.User;
 
 import java.sql.*;
 import java.util.List;
 import java.util.Optional;
 
-public class UserRepositoryImpl implements UserRepository {
+public class UserStoreImpl implements UserStore {
 
-    private static final Logger LOGGER = LogManager.getLogger(UserRepositoryImpl.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(UserStoreImpl.class.getName());
 
     @Override
     public Optional<User> findById(Integer id) throws RepositoryException {

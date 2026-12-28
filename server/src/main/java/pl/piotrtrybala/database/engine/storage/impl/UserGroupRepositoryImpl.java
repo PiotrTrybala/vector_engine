@@ -2,9 +2,9 @@ package pl.piotrtrybala.database.engine.storage.impl;
 
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserGroupRepository;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.GroupStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.UserGroupRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.UserStore;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 import pl.piotrtrybala.database.engine.storage.types.User;
 
@@ -16,10 +16,10 @@ import java.util.Optional;
 
 public class UserGroupRepositoryImpl implements UserGroupRepository {
 
-    private final UserRepository userRepository;
-    private final GroupRepository groupRepository;
+    private final UserStore userRepository;
+    private final GroupStore groupRepository;
 
-    public UserGroupRepositoryImpl(UserRepository userRepository, GroupRepository groupRepository) {
+    public UserGroupRepositoryImpl(UserStore userRepository, GroupStore groupRepository) {
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
     }

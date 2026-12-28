@@ -1,4 +1,4 @@
-package pl.piotrtrybala.database.engine.storage.metadata.repositories;
+package pl.piotrtrybala.database.engine.storage.metadata.stores;
 
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.types.Group;

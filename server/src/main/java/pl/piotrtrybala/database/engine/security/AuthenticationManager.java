@@ -8,10 +8,10 @@ import pl.piotrtrybala.database.engine.security.session.Session;
 import pl.piotrtrybala.database.engine.security.session.impl.SessionManagerImpl;
 import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.impl.GroupRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.impl.UserRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.GroupRepository;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.UserRepository;
+import pl.piotrtrybala.database.engine.storage.impl.GroupStoreImpl;
+import pl.piotrtrybala.database.engine.storage.impl.UserStoreImpl;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.GroupStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.UserStore;
 import pl.piotrtrybala.database.engine.storage.types.Group;
 import pl.piotrtrybala.database.engine.storage.types.User;
 
@@ -22,15 +22,15 @@ public class AuthenticationManager {
     private static final Logger LOGGER = LogManager.getLogger(AuthenticationManager.class.getName());
 
     private final SessionManager<Session> sessionManager;
-    private final UserRepository userRepository;
-    private final GroupRepository groupRepository;
+    private final UserStore userRepository;
+    private final GroupStore groupRepository;
 
     private static AuthenticationManager instance;
 
     private AuthenticationManager() {
         this.sessionManager = new SessionManagerImpl();
-        this.userRepository = new UserRepositoryImpl();
-        this.groupRepository = new GroupRepositoryImpl();
+        this.userRepository = new UserStoreImpl();
+        this.groupRepository = new GroupStoreImpl();
     }
 
     public static synchronized void initialize(EntrypointConfig.AuthConfig config) {

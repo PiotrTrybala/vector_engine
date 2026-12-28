@@ -6,7 +6,7 @@ import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageUtils;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.EmbeddingRepository;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.EmbeddingStore;
 import pl.piotrtrybala.database.engine.storage.types.Embedding;
 
 import java.sql.*;
@@ -15,11 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public class EmbeddingRepositoryImpl implements EmbeddingRepository {
+public class EmbeddingStoreImpl implements EmbeddingStore {
 
-    private final Logger LOGGER = LogManager.getLogger(EmbeddingRepositoryImpl.class.getName());
+    private final Logger LOGGER = LogManager.getLogger(EmbeddingStoreImpl.class.getName());
 
-    public EmbeddingRepositoryImpl() {
+    public EmbeddingStoreImpl() {
     }
 
     @Override

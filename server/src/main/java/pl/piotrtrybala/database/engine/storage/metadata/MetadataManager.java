@@ -1,25 +1,25 @@
 package pl.piotrtrybala.database.engine.storage.metadata;
 
-import pl.piotrtrybala.database.engine.storage.impl.CollectionRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.impl.EmbeddingRepositoryImpl;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.CollectionRepository;
-import pl.piotrtrybala.database.engine.storage.metadata.repositories.EmbeddingRepository;
+import pl.piotrtrybala.database.engine.storage.impl.NamespaceStoreImpl;
+import pl.piotrtrybala.database.engine.storage.impl.EmbeddingStoreImpl;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.NamespaceStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.EmbeddingStore;
 
 public class MetadataManager {
 
-    private final CollectionRepository collectionRepository;
-    private final EmbeddingRepository embeddingRepository;
+    private final NamespaceStore collectionRepository;
+    private final EmbeddingStore embeddingRepository;
 
     public MetadataManager() {
-        this.collectionRepository = new CollectionRepositoryImpl();
-        this.embeddingRepository = new EmbeddingRepositoryImpl();
+        this.collectionRepository = new NamespaceStoreImpl();
+        this.embeddingRepository = new EmbeddingStoreImpl();
     }
 
-    public CollectionRepository collections() {
+    public NamespaceStore collections() {
         return this.collectionRepository;
     }
 
-    public EmbeddingRepository embeddings() {
+    public EmbeddingStore embeddings() {
         return this.embeddingRepository;
     }
 }
