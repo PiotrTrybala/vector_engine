@@ -141,6 +141,7 @@ public class DatabaseEngine implements Engine {
                         Result result = null;
                         if (command.isMutating()){
                             // append into WAL
+                            int seq = 0;
                             result = this.executor.execute(new Payload(context, command, seq));
                         } else {
                             result = this.executor.execute(new Payload(context, command));
