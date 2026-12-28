@@ -50,13 +50,13 @@ public class InsertCommandHandler implements CommandHandler {
 
         Namespace currentNamespace = null;
         try {
-            currentNamespace = ExecutorUtils.selectCollection(context, insertCommand.getCollectionName());
+            currentNamespace = ExecutorUtils.selectNamespace(context, insertCommand.getCollectionName());
         } catch (ExecutorException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
         if (currentNamespace == null) {
-            LOGGER.error("Could not find collection: {}", insertCommand.getCollectionName());
+            LOGGER.error("Could not find namespace: {}", insertCommand.getCollectionName());
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
@@ -73,8 +73,8 @@ public class InsertCommandHandler implements CommandHandler {
                     ), vector);
             LOGGER.info("adding {} to index", id);
         } catch (RepositoryException e) {
-            LOGGER.error("Could not insert embedding into collection: {}", e.getMessage());
-            return ("Could not insert embedding into collection: " + e.getMessage())::toCharArray;
+            LOGGER.error("Could not insert embedding into namespace: {}", e.getMessage());
+            return ("Could not insert embedding into namespace: " + e.getMessage())::toCharArray;
         }
         InsertResult result = new InsertResult(id, vector);
         result.setStatus(Status.OK);

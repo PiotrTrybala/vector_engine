@@ -18,16 +18,16 @@ public class ExecutorUtils {
         return StandardCharsets.UTF_8.encode(str).array();
     }
 
-    public static Namespace selectCollection(EngineContext context, String collectionName) throws ExecutorException {
+    public static Namespace selectNamespace(EngineContext context, String collectionName) throws ExecutorException {
         if (context.getCurrentCollection() == null) {
             try {
-                Optional<Namespace> collection = StorageManager.getInstance().getMetadataManager().collections().findById(
+                Optional<Namespace> collection = StorageManager.getInstance().getMetadataManager().namespaces().findById(
                         context.getSession().getUser().getId(),
                         collectionName
                 );
-                return collection.orElseThrow(() -> new ExecutorException("Could not select collection"));
+                return collection.orElseThrow(() -> new ExecutorException("Could not select namespace"));
             } catch (RepositoryException e) {
-                throw new ExecutorException("Could not find this collection: " + collectionName);
+                throw new ExecutorException("Could not find this namespace: " + collectionName);
             }
         }
         return context.getCurrentCollection();

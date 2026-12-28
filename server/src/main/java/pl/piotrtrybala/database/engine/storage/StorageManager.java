@@ -108,12 +108,12 @@ public class StorageManager {
         return id;
     }
 
-    public Namespace collection(int userId, String collectionName) throws RepositoryException {
-        return this.metadataManager.collections().findById(userId, collectionName).orElseThrow(() -> new RepositoryException("collection was not found"));
+    public Namespace namespace(int userId, String namespaceName) throws RepositoryException {
+        return this.metadataManager.namespaces().findById(userId, namespaceName).orElseThrow(() -> new RepositoryException("namespace was not found"));
     }
 
-    public Namespace createCollection(int userId, String collectionName) throws RepositoryException {
-        int id = this.metadataManager.collections().insert(new Namespace(userId, collectionName));
-        return this.collection(userId, collectionName);
+    public void createNamespace(int userId, String namespaceName) throws RepositoryException {
+        int id = this.metadataManager.namespaces().insert(new Namespace(userId, namespaceName));
+        this.namespace(userId, namespaceName);
     }
 }

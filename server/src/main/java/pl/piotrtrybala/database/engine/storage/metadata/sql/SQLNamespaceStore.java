@@ -23,7 +23,7 @@ public class SQLNamespaceStore implements NamespaceStore {
 
             stmt.setInt(1, id);
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("failed to retrieve collection: " + id);
+                if (!result.next()) throw new RepositoryException("failed to retrieve namespace: " + id);
                 int userId = result.getInt("user_id");
                 String name = result.getString("name");
                 Timestamp createdAt = result.getTimestamp("created_at");
@@ -32,7 +32,7 @@ public class SQLNamespaceStore implements NamespaceStore {
                 return Optional.of(new Namespace(id, userId, name, createdAt, updatedAt));
             }
         } catch (SQLException e) {
-            throw new RepositoryException("failed to retrieve collection: " + id);
+            throw new RepositoryException("failed to retrieve namespace: " + id);
         }
     }
 
@@ -44,7 +44,7 @@ public class SQLNamespaceStore implements NamespaceStore {
             stmt.setString(2, name);
 
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("could not find collection: " + name);
+                if (!result.next()) throw new RepositoryException("could not find namespace: " + name);
                 int id = result.getInt("id");
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
@@ -52,7 +52,7 @@ public class SQLNamespaceStore implements NamespaceStore {
                 return Optional.of(new Namespace(id, userId, name, createdAt, updatedAt));
             }
         } catch (SQLException e) {
-            throw new RepositoryException("could not find collection: " + name);
+            throw new RepositoryException("could not find namespace: " + name);
         }
     }
 
@@ -94,12 +94,12 @@ public class SQLNamespaceStore implements NamespaceStore {
             stmt.setString(2, entity.getName());
 
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("failed to create collection");
+                if (!result.next()) throw new RepositoryException("failed to create namespace");
                 return result.getInt("id");
 
             }
         } catch (SQLException e) {
-            throw new RepositoryException("failed to create collection");
+            throw new RepositoryException("failed to create namespace");
         }
     }
 
@@ -112,7 +112,7 @@ public class SQLNamespaceStore implements NamespaceStore {
             stmt.setInt(3, entity.getId());
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new RepositoryException("failed to create collection: " + e.getMessage());
+            throw new RepositoryException("failed to create namespace: " + e.getMessage());
         }
     }
 
@@ -123,7 +123,7 @@ public class SQLNamespaceStore implements NamespaceStore {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new RepositoryException("failed to delete collection: " + e.getMessage());
+            throw new RepositoryException("failed to delete namespace: " + e.getMessage());
         }
     }
 

@@ -7,19 +7,19 @@ import pl.piotrtrybala.database.engine.storage.metadata.stores.EmbeddingStore;
 
 public class MetadataManager {
 
-    private final NamespaceStore collectionRepository;
-    private final EmbeddingStore embeddingRepository;
+    private final NamespaceStore namespaceStore;
+    private final EmbeddingStore embeddingStore;
 
     public MetadataManager() {
-        this.collectionRepository = new SQLNamespaceStore();
-        this.embeddingRepository = new SQLEmbeddingStore();
+        this.namespaceStore = new SQLNamespaceStore();
+        this.embeddingStore = new SQLEmbeddingStore();
     }
 
-    public NamespaceStore collections() {
-        return this.collectionRepository;
+    public NamespaceStore namespaces() {
+        return this.namespaceStore;
     }
 
     public EmbeddingStore embeddings() {
-        return this.embeddingRepository;
+        return this.embeddingStore;
     }
 }

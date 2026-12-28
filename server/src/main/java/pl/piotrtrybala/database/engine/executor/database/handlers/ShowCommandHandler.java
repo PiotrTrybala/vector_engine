@@ -51,21 +51,21 @@ public class ShowCommandHandler implements CommandHandler {
         if (useTarget == UseTarget.COLLECTIONS) {
             List<Namespace> namespaceList;
             try {
-                namespaceList = StorageManager.getInstance().getMetadataManager().collections().findAll(context.getSession().getUser().getId());
+                namespaceList = StorageManager.getInstance().getMetadataManager().namespaces().findAll(context.getSession().getUser().getId());
             } catch(RepositoryException e) {
-                return "Could not retrieve collections"::toCharArray;
+                return "Could not retrieve namespaces"::toCharArray;
             }
             return new ShowResult(null, null, namespaceList, null);
         }
         if (namespace == null) {
-            return "Current collection is not selected"::toCharArray;
+            return "Current namespace is not selected"::toCharArray;
         }
         List<Embedding> embeddings = null;
 
         try {
             embeddings = StorageManager.getInstance().getMetadataManager().embeddings().findAll(namespace.getId());
         } catch(RepositoryException e) {
-            return "Could not list embeddings from current collection"::toCharArray;
+            return "Could not list embeddings from current namespace"::toCharArray;
         }
 
         return new ShowResult(null, null, null, embeddings);

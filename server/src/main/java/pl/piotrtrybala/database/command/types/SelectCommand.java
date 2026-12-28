@@ -17,34 +17,28 @@ public class SelectCommand implements Command {
 
     private final SelectType type;
     private final List<String> metadata;
-    private final String collectionName;
+    private final String namespaceName;
     private Expression where = null;
     private final int limit;
     private final int offset;
 
     public SelectCommand(List<Token> tokens) throws CommandException {
-
         this.type = CommandUtils.parseSelectType(tokens);
-
         if (this.type == SelectType.METADATA) {
             this.metadata = CommandUtils.parseMetadataKeys(tokens);
         } else {
             this.metadata = new ArrayList<>();
         }
-
-        this.collectionName = CommandUtils.parseCollectionName(tokens);
-
+        this.namespaceName = CommandUtils.parseNamespaceName(tokens);
         this.where = Expression.parse(CommandUtils.retrieveExpressionTokens(tokens));
-
         this.limit = CommandUtils.parseLimit(tokens);
-
         this.offset = CommandUtils.parseOffset(tokens);
     }
 
-    public SelectCommand(SelectType type, List<String> metadata, String collectionName, Expression where, int limit, int offset) {
+    public SelectCommand(SelectType type, List<String> metadata, String namespaceName, Expression where, int limit, int offset) {
         this.type = type;
         this.metadata = metadata;
-        this.collectionName = collectionName;
+        this.namespaceName = namespaceName;
         this.where = where;
         this.limit = limit;
         this.offset = offset;
@@ -58,8 +52,8 @@ public class SelectCommand implements Command {
         return metadata;
     }
 
-    public String getCollectionName() {
-        return collectionName;
+    public String getNamespaceName() {
+        return namespaceName;
     }
 
     public Expression getWhere() {
@@ -79,7 +73,7 @@ public class SelectCommand implements Command {
         return "SelectCommand{" +
                 "type=" + type +
                 ", metadata=" + metadata +
-                ", collectionName='" + collectionName + '\'' +
+                ", collectionName='" + namespaceName + '\'' +
                 ", where=" + where +
                 ", limit=" + limit +
                 ", offset=" + offset +
@@ -108,7 +102,7 @@ public class SelectCommand implements Command {
             metaTotalLength += Integer.BYTES + entry.length;
         }
 
-        byte[] collectionBytes = collectionName.getBytes(StandardCharsets.UTF_8);
+        byte[] collectionBytes = namespaceName.getBytes(StandardCharsets.UTF_8);
 
         byte[] whereBytes = null;
         int whereSectionLength = 1; // presence flag: 0 = null, 1 = present

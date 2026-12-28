@@ -36,12 +36,12 @@ public class UseCommandHandler implements CommandHandler {
         UseCommand useCommand = (UseCommand) command;
 
         try {
-            Namespace namespace = StorageManager.getInstance().collection(
+            Namespace namespace = StorageManager.getInstance().namespace(
                     context.getSession().getUser().getId(),
                     useCommand.getCollectionName()
             );
         } catch(RepositoryException e) {
-            LOGGER.error("could not find collection: {}", e.getMessage());
+            LOGGER.error("could not find namespace: {}", e.getMessage());
 
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }

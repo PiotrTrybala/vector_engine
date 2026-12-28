@@ -57,7 +57,7 @@ public class ShowResult extends BaseResult implements Result {
             return ResultBuilder.newBuilder()
                     .status(Status.OK)
                     .data(new HashMap<>(Map.of(
-                            "collections", namespaces.stream().map(Namespace::getName).toList()
+                            "namespaces", namespaces.stream().map(Namespace::getName).toList()
                     )))
                     .build()
                     .toCharArray();

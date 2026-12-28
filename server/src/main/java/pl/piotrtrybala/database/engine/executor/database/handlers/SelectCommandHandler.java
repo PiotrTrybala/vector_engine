@@ -51,7 +51,7 @@ public class SelectCommandHandler implements CommandHandler {
 
         Namespace currentNamespace = null;
         try {
-            currentNamespace = ExecutorUtils.selectCollection(context, selectCommand.getCollectionName());
+            currentNamespace = ExecutorUtils.selectNamespace(context, selectCommand.getNamespaceName());
         } catch (ExecutorException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }

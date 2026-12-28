@@ -8,13 +8,13 @@ import java.util.Optional;
 public enum Permission {
     ALL("*"),
 
-    COLLECTION_ALL("collection.*"),
-    COLLECTION_USE("collection.use"),
-    COLLECTION_CREATE("collection.create"),
-    COLLECTION_INSERT("collection.insert"),
-    COLLECTION_UPDATE("collection.update"),
-    COLLECTION_SELECT("collection.select"),
-    COLLECTION_SHOW("collection.show"),
+    COLLECTION_ALL("namespace.*"),
+    COLLECTION_USE("namespace.use"),
+    COLLECTION_CREATE("namespace.create"),
+    COLLECTION_INSERT("namespace.insert"),
+    COLLECTION_UPDATE("namespace.update"),
+    COLLECTION_SELECT("namespace.select"),
+    COLLECTION_SHOW("namespace.show"),
 
     USER_ALL("user.*"),
     USER_CREATE("user.create"),

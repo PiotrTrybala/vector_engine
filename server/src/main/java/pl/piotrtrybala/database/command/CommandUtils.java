@@ -163,7 +163,7 @@ public class CommandUtils {
                 .toList();
     }
 
-    public static String parseCollectionName(List<Token> tokens) throws CommandException {
+    public static String parseNamespaceName(List<Token> tokens) throws CommandException {
         int fromKeywordIndex = CommandUtils.findKeywordIndex(tokens, Keyword.FROM);
 
         if (fromKeywordIndex == -1) {

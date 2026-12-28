@@ -39,7 +39,7 @@ public class UpdateCommandHandler implements CommandHandler {
 
         Namespace currentNamespace = null;
         try {
-            currentNamespace = ExecutorUtils.selectCollection(context, updateCommand.getCollectionName());
+            currentNamespace = ExecutorUtils.selectNamespace(context, updateCommand.getCollectionName());
         } catch (ExecutorException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }

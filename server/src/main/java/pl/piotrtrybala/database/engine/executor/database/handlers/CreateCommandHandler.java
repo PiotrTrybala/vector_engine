@@ -33,14 +33,14 @@ public class CreateCommandHandler implements CommandHandler {
         }
 
         CreateCommand createCommand = (CreateCommand) command;
-        LOGGER.info("creating new collection: {}", createCommand.getName());
+        LOGGER.info("creating new namespace: {}", createCommand.getName());
         try {
-            StorageManager.getInstance().createCollection(
+            StorageManager.getInstance().createNamespace(
                     context.getSession().getUser().getId(),
                     createCommand.getName()
             );
         } catch (RepositoryException e) {
-            LOGGER.error("Could not create collection: {}", e.getMessage());
+            LOGGER.error("Could not create namespace: {}", e.getMessage());
             return new ErrorResult(Source.QUERY, Status.NOT_CREATED, Error.COLLECTION_NOT_CREATED);
         }
 

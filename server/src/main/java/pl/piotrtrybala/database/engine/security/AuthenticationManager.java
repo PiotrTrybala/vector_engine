@@ -22,15 +22,15 @@ public class AuthenticationManager {
     private static final Logger LOGGER = LogManager.getLogger(AuthenticationManager.class.getName());
 
     private final SessionManager<Session> sessionManager;
-    private final UserStore userRepository;
-    private final GroupStore groupRepository;
+    private final UserStore userStore;
+    private final GroupStore groupStore;
 
     private static AuthenticationManager instance;
 
     private AuthenticationManager() {
         this.sessionManager = new SessionManagerImpl();
-        this.userRepository = new SQLUserStore();
-        this.groupRepository = new SQLGroupStore();
+        this.userStore = new SQLUserStore();
+        this.groupStore = new SQLGroupStore();
     }
 
     public static synchronized void initialize(EntrypointConfig.AuthConfig config) {
@@ -40,7 +40,7 @@ public class AuthenticationManager {
         instance = new AuthenticationManager();
         LOGGER.info("initializing authentication manager...");
         try {
-            Optional<User> user = instance.userRepository.findByUsername("root");
+            Optional<User> user = instance.userStore.findByUsername("root");
             if (user.isEmpty()) {
                 LOGGER.info("initializing new root user with config password...");
                 User rootUser = new User(
@@ -49,7 +49,7 @@ public class AuthenticationManager {
                         true,
                         new GroupedPermissions("*")
                 );
-                instance.userRepository.insert(rootUser);
+                instance.userStore.insert(rootUser);
             }
         } catch (RepositoryException e) {
             throw new RuntimeException(e);
@@ -64,7 +64,7 @@ public class AuthenticationManager {
     }
 
     public Session auth(String username, String password) throws Exception {
-        Optional<User> user = this.userRepository.findByUsername(username);
+        Optional<User> user = this.userStore.findByUsername(username);
         String passwordHash = StorageUtils.hashPassword(password);
 
         if (user.isEmpty() || !user.get().getPassword().equals(passwordHash)) {
@@ -85,25 +85,25 @@ public class AuthenticationManager {
 
     public void updatePassword(User user, String password) throws RepositoryException {
         user.setPassword(password);
-        this.userRepository.update(user);
+        this.userStore.update(user);
     }
 
     public Group createGroup(String groupName) throws RepositoryException {
-        int id = groupRepository.insert(new Group(groupName));
-        Optional<Group> group = groupRepository.findById(id);
+        int id = groupStore.insert(new Group(groupName));
+        Optional<Group> group = groupStore.findById(id);
         return group.orElse(null);
     }
 
     public Group getGroup(String groupName) throws RepositoryException {
-        return groupRepository.findByName(groupName).orElse(null);
+        return groupStore.findByName(groupName).orElse(null);
     }
 
     public User createUser(String username, String password) throws RepositoryException {
-        int id = userRepository.insert(new User(username, password, false, new GroupedPermissions()));
-        return userRepository.findById(id).orElse(null);
+        int id = userStore.insert(new User(username, password, false, new GroupedPermissions()));
+        return userStore.findById(id).orElse(null);
     }
 
     public User getUser(String username) throws RepositoryException {
-        return userRepository.findByUsername(username).orElse(null);
+        return userStore.findByUsername(username).orElse(null);
     }
 }
