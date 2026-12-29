@@ -7,7 +7,6 @@ import pl.piotrtrybala.database.command.enums.UpdateEntityType;
 import pl.piotrtrybala.database.command.expression.Expression;
 import pl.piotrtrybala.database.command.types.UpdateCommand;
 import pl.piotrtrybala.database.engine.EngineContext;
-import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
@@ -41,11 +40,11 @@ public class UpdateCommandHandler implements CommandHandler {
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, updateCommand.getCollectionName());
         } catch (RepositoryException e) {
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         if (currentNamespace == null) {
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         UpdateEntityType updateEntity = updateCommand.getType();

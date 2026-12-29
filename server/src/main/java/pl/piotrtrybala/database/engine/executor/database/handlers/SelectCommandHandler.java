@@ -9,7 +9,6 @@ import pl.piotrtrybala.database.command.types.SelectCommand;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.index.EmbeddingIndex;
 import pl.piotrtrybala.database.engine.EngineContext;
-import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
@@ -53,11 +52,11 @@ public class SelectCommandHandler implements CommandHandler {
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, selectCommand.getNamespaceName());
         } catch (RepositoryException e) {
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         if (currentNamespace == null) {
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         if (where == null) {

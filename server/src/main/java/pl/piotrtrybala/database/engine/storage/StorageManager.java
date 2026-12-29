@@ -112,8 +112,9 @@ public class StorageManager {
         return this.metadataManager.namespaces().findById(userId, namespaceName).orElseThrow(() -> new RepositoryException("namespace was not found"));
     }
 
-    public void createNamespace(int userId, String namespaceName) throws RepositoryException {
+    public int createNamespace(int userId, String namespaceName) throws RepositoryException {
         int id = this.metadataManager.namespaces().insert(new Namespace(userId, namespaceName));
         this.namespace(userId, namespaceName);
+        return id;
     }
 }

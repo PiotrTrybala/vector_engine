@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.sqlite.core.Codes.SQLITE_CONSTRAINT;
+
 public class SQLNamespaceStore implements NamespaceStore {
 
     public SQLNamespaceStore() {}
@@ -20,7 +22,6 @@ public class SQLNamespaceStore implements NamespaceStore {
         String sql = "SELECT * FROM namespaces WHERE id = ?";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
-
             stmt.setInt(1, id);
             try (ResultSet result = stmt.executeQuery()) {
                 if (!result.next()) throw new RepositoryException("failed to retrieve namespace: " + id);
@@ -94,11 +95,17 @@ public class SQLNamespaceStore implements NamespaceStore {
             stmt.setString(2, entity.getName());
 
             try (ResultSet result = stmt.executeQuery()) {
-                if (!result.next()) throw new RepositoryException("failed to create namespace");
+                if (!result.next()) {
+                    throw new RepositoryException("failed to create namespace");
+                }
                 return result.getInt("id");
-
             }
         } catch (SQLException e) {
+            if (e.getErrorCode() == SQLITE_CONSTRAINT
+                    && e.getMessage().contains("UNIQUE constraint failed")) {
+                throw new RepositoryException(RepositoryException.ErrorCode.NAMESPACE_ALREADY_EXISTS,
+                        "namespace already exists: " + entity.getName(), e);
+            }
             throw new RepositoryException("failed to create namespace");
         }
     }

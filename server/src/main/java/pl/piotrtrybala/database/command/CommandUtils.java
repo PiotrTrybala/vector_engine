@@ -42,11 +42,6 @@ public class CommandUtils {
         }
 
         String data = tokens.get(beginKeywordIndex + 1).getToken();
-
-        if (!data.startsWith("`") || !data.endsWith("`")) {
-            throw new CommandException("invalid data definition");
-        }
-
         return StandardCharsets.UTF_8.encode(data.substring(1, data.length() - 1)).array();
     }
 
@@ -61,13 +56,7 @@ public class CommandUtils {
 
         String data = tokens.get(metadataKeywordIndex + 1).getToken();
 
-        if (!data.startsWith("[") || !data.endsWith("]")) {
-            throw new CommandException("invalid open expression");
-        }
-
-        List<String> kvPairs = Arrays.stream(data.substring(1, data.length() - 1)
-                .split(",")).toList();
-
+        List<String> kvPairs = Arrays.stream(data.split(",")).toList();
         for (String kvPair : kvPairs) {
 
             String[] kv = kvPair.split(":");

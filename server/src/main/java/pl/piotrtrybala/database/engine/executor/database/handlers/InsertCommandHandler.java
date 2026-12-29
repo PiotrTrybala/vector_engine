@@ -8,7 +8,6 @@ import pl.piotrtrybala.database.engine.embedder.Embedder;
 import pl.piotrtrybala.database.engine.embedder.EmbedderException;
 import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineContext;
-import pl.piotrtrybala.database.engine.executor.ExecutorException;
 import pl.piotrtrybala.database.engine.executor.ExecutorUtils;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
@@ -52,12 +51,12 @@ public class InsertCommandHandler implements CommandHandler {
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, insertCommand.getCollectionName());
         } catch (RepositoryException e) {
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         if (currentNamespace == null) {
             LOGGER.error("Could not find namespace: {}", insertCommand.getCollectionName());
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         int id = -1;

@@ -35,13 +35,15 @@ public class CreateCommandHandler implements CommandHandler {
         CreateCommand createCommand = (CreateCommand) command;
         LOGGER.info("creating new namespace: {}", createCommand.getName());
         try {
-            StorageManager.getInstance().createNamespace(
+            int id = StorageManager.getInstance().createNamespace(
                     context.getSession().getUser().getId(),
                     createCommand.getName()
             );
         } catch (RepositoryException e) {
-            LOGGER.error("Could not create namespace: {}", e.getMessage());
-            return new ErrorResult(Source.QUERY, Status.NOT_CREATED, Error.COLLECTION_NOT_CREATED);
+            if (e.getCode() != RepositoryException.ErrorCode.NAMESPACE_ALREADY_EXISTS) {
+                LOGGER.error("Could not create namespace: {}", e.getMessage());
+                return new ErrorResult(Source.QUERY, Status.NOT_CREATED, Error.NAMESPACE_NOT_FOUND);
+            }
         }
 
         CreateResult result = new CreateResult();

@@ -43,7 +43,7 @@ public class UseCommandHandler implements CommandHandler {
         } catch(RepositoryException e) {
             LOGGER.error("could not find namespace: {}", e.getMessage());
 
-            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
+            return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.NAMESPACE_NOT_FOUND);
         }
 
         UseResult result = new UseResult();

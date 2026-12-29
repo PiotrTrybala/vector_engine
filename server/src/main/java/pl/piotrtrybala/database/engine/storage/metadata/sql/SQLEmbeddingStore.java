@@ -32,7 +32,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
             ResultSet result = stmt.executeQuery();
 
             if (result.next()) {
-                int collectionId = result.getInt("cid");
+                int namespaceId = result.getInt("namespace_id");
                 byte[] content = result.getBytes("content");
                 String contentHash = result.getString("content_hash");
                 HashMap<String, Object> metadata = StorageUtils.parse(result.getBytes("metadata"));
@@ -41,7 +41,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
                 Timestamp createdAt = result.getTimestamp("created_at");
                 Timestamp updatedAt = result.getTimestamp("updated_at");
 
-                return Optional.of(new Embedding(id, collectionId, content, contentHash, metadata, metadataHash, tombstone, createdAt, updatedAt));
+                return Optional.of(new Embedding(id, namespaceId, content, contentHash, metadata, metadataHash, tombstone, createdAt, updatedAt));
             } else {
                 throw new RepositoryException("embedding could not be found");
             }

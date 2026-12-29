@@ -27,7 +27,7 @@ public class ExecutorUtils {
                 );
                 return collection.orElseThrow(() -> new RepositoryException("Could not select namespace"));
             } catch (RepositoryException e) {
-                throw new RepositoryException("Could not find this namespace", namespaceName);
+                throw new RepositoryException("Could not find this namespace: " + namespaceName);
             }
         }
         return context.getCurrentCollection();
