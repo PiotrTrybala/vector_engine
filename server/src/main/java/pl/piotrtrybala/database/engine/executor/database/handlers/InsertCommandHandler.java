@@ -51,7 +51,7 @@ public class InsertCommandHandler implements CommandHandler {
         Namespace currentNamespace = null;
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, insertCommand.getCollectionName());
-        } catch (ExecutorException e) {
+        } catch (RepositoryException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 

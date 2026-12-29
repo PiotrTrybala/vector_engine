@@ -40,7 +40,7 @@ public class UpdateCommandHandler implements CommandHandler {
         Namespace currentNamespace = null;
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, updateCommand.getCollectionName());
-        } catch (ExecutorException e) {
+        } catch (RepositoryException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 

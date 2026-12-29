@@ -52,7 +52,7 @@ public class SelectCommandHandler implements CommandHandler {
         Namespace currentNamespace = null;
         try {
             currentNamespace = ExecutorUtils.selectNamespace(context, selectCommand.getNamespaceName());
-        } catch (ExecutorException e) {
+        } catch (RepositoryException e) {
             return new ErrorResult(Source.QUERY, Status.NOT_FOUND, Error.COLLECTION_NOT_FOUND);
         }
 
