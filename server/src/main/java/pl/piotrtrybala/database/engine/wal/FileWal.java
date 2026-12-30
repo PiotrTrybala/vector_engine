@@ -41,7 +41,7 @@ public class FileWal implements WAL, AutoCloseable {
         FileWal wal = new FileWal(maxWalSize);
         Path dir = wal.walPath.getParent();
         Files.createDirectories(dir);
-        sync(dir.getParent());
+        sync(dir);
 
         wal.lockChannel = FileChannel.open(dir.resolve("LOCK"), CREATE, WRITE);
         boolean locked = false;

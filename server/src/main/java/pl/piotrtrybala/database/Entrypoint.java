@@ -43,18 +43,18 @@ public class Entrypoint {
         instance.infoStore = new SQLInfoStore();
         instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.infoStore);
 
-        try {
-            instance.engine.init();
-        } catch (EngineException e) {
-            throw new RuntimeException(e);
-        }
-        Entrypoint.initialized = true;
-
         EntrypointConfig config = instance.config;
         WalManager.initialize(config.getEngineConfig());
         StorageManager.init(config.getEmbedderConfig());
         EmbeddersManager.initialize(config.getEmbedderConfig());
         AuthenticationManager.initialize(config.getAuthConfig());
+        Entrypoint.initialized = true;
+
+        try {
+            instance.engine.init();
+        } catch (EngineException e) {
+            throw new RuntimeException(e);
+        }
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
     }

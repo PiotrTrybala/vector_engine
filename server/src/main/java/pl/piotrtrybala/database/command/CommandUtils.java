@@ -42,7 +42,7 @@ public class CommandUtils {
         }
 
         String data = tokens.get(beginKeywordIndex + 1).getToken();
-        return StandardCharsets.UTF_8.encode(data.substring(1, data.length() - 1)).array();
+        return StandardCharsets.UTF_8.encode(data).array();
     }
 
     public static HashMap<String, Object> parseMetadata(List<Token> tokens) throws CommandException {

@@ -21,6 +21,7 @@ public class UpdateCommand implements Command {
     private static final byte TYPE_LONG = 3;
     private static final byte TYPE_DOUBLE = 4;
     private static final byte TYPE_BOOLEAN = 5;
+    private static final byte TYPE_FLOAT_ARRAY = 6;
 
     private final UpdateEntityType type;
 
@@ -233,6 +234,12 @@ public class UpdateCommand implements Command {
         if (value instanceof Boolean b) {
             return new EncodedValue(TYPE_BOOLEAN, new byte[]{(byte) (b ? 1 : 0)});
         }
+        if (value instanceof float[] floats) {
+            ByteBuffer buf = ByteBuffer.allocate(Integer.BYTES + floats.length * Float.BYTES);
+            buf.putInt(floats.length);
+            for (float f : floats) buf.putFloat(f);
+            return new EncodedValue(TYPE_FLOAT_ARRAY, buf.array());
+        }
         throw new IllegalArgumentException("Unsupported metadata value type: " + value.getClass().getName());
     }
 
@@ -259,6 +266,16 @@ public class UpdateCommand implements Command {
             case TYPE_BOOLEAN -> {
                 requireRemaining(buffer, 1, "metadata boolean value");
                 yield buffer.get() != 0;
+            }
+            case TYPE_FLOAT_ARRAY -> {
+                requireRemaining(buffer, Integer.BYTES, "float array length");
+                int length = buffer.getInt();
+                if (length < 0 || length > buffer.remaining() / Float.BYTES) {
+                    throw new IllegalArgumentException("Invalid float array length: " + length);
+                }
+                float[] floats = new float[length];
+                for (int i = 0; i < length; i++) floats[i] = buffer.getFloat();
+                yield floats;
             }
             default -> throw new IllegalArgumentException("Unknown metadata value type tag: " + tag);
         };
