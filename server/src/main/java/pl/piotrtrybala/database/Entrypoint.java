@@ -2,19 +2,25 @@ package pl.piotrtrybala.database;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import pl.piotrtrybala.database.engine.Engine;
 import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.DatabaseEngine;
+import pl.piotrtrybala.database.engine.executor.WAL;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
+
+import java.io.IOException;
 
 public class Entrypoint {
 
     private static final Logger LOGGER = LogManager.getLogger(Entrypoint.class.getName());
 
     private EntrypointConfig config;
-    private pl.piotrtrybala.database.engine.Engine engine;
+    private Engine engine;
+    private WAL wal;
+
     private static Entrypoint instance;
 
     private static volatile boolean initialized = false;
@@ -41,6 +47,11 @@ public class Entrypoint {
             instance = new Entrypoint();
             instance.config = new EntrypointConfig(path);
             instance.engine = new DatabaseEngine(instance.config.getEngineConfig());
+            try {
+                instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, 64 << 20);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
 
             try {
                 instance.engine.init();
@@ -61,6 +72,7 @@ public class Entrypoint {
         return config;
     }
 
+    public WAL getWal() { return wal; }
 
     public void run() {
         if (!initialized) {

@@ -47,6 +47,8 @@ public class WAL implements AutoCloseable {
     private long nextSequence;
     private boolean failed, closed;
 
+    public static final Path DEFAULT_WAL_PATH = Path.of("wal");
+
     private WAL(Path dir, long segmentBytes) {
         this.dir = dir;
         this.segmentBytes = segmentBytes;
@@ -60,8 +62,7 @@ public class WAL implements AutoCloseable {
         boolean locked = false;
         try {
             locked = wal.lockChannel.tryLock() != null;
-        } catch(OverlappingFileLockException e) {
-
+        } catch(OverlappingFileLockException ignored) {
         } finally {
             if (!locked) wal.lockChannel.close();
         }
