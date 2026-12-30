@@ -21,14 +21,17 @@ public class AuthCommandHandler implements CommandHandler {
 
     @Override
     public Result handle(EngineContext context, Command command) {
-        if (!context.isHandshake()) {
+        if (context.getMode() == EngineContext.ContextMode.EXECUTION && !context.isHandshake()) {
             return new ErrorResult(Source.HANDSHAKE, Status.NO_HANDSHAKE, Error.HANDSHAKE);
         }
 
         AuthCommand authCommand = (AuthCommand) command;
         LOGGER.info("authenticating for user {} ", authCommand.getUsername());
         try {
-            Session session = AuthenticationManager.getInstance().auth(authCommand.getUsername(), authCommand.getPassword());
+            Session session = AuthenticationManager.getInstance().auth(
+                    authCommand.getUsername(),
+                    authCommand.getPassword()
+            );
             context.setSession(session);
 
             AuthResult result = new AuthResult();

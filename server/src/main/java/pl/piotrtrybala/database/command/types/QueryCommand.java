@@ -33,7 +33,7 @@ public class QueryCommand implements Command {
 
     @Override
     public boolean isMutating() {
-        return false;
+        return true;
     }
 
     @Override

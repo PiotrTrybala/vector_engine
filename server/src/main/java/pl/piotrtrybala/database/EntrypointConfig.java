@@ -56,6 +56,13 @@ public class EntrypointConfig {
         NONE("none"),
         WAL("wal"),;
 
+        public static JournalMode from(String raw) {
+            String value = raw.trim().toLowerCase();
+            if (value.equals("none")) return JournalMode.NONE;
+            if (value.equals("wal")) return JournalMode.WAL;
+            throw new IllegalArgumentException("invalid value for journal mode: " + value);
+        }
+
         private final String mode;
 
         JournalMode(String mode) {
@@ -211,6 +218,7 @@ public class EntrypointConfig {
         public int maxCommandBufferSize;
         public int maxWalSegmentBytes;
         public int workers;
+        public String journalMode;
     }
 
     private static class Snapshot {
@@ -255,6 +263,7 @@ public class EntrypointConfig {
             this.engineConfig.setMaxCommandBufferSize(engine.maxCommandBufferSize);
             this.engineConfig.setMaxWalSegmentBytes(engine.maxWalSegmentBytes);
             this.engineConfig.setWorkers(engine.workers);
+            this.engineConfig.setJournalMode(JournalMode.valueOf(engine.journalMode));
 
             this.authConfig = new AuthConfig();
             this.authConfig.setUsername(auth.username);

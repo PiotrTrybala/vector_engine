@@ -2,6 +2,7 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import pl.piotrtrybala.database.Entrypoint;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
@@ -52,17 +53,19 @@ public class DatabaseEngine implements Engine {
         this.parser = new CommandParser();
         this.executor = new Executor(this.infoStore);
 
-        try {
-            long sequence = infoStore.getSequence();
-            this.wal.recover(infoStore.getSequence(), entry -> {
-                this.executor.execute(new Payload(null, entry.command(), entry.sequence()));
-            });
-        } catch(IOException e) {
-            LOGGER.error("failed to recover WAL: {}", e.getMessage());
-            throw new RuntimeException(e);
-        } catch (RepositoryException e) {
-            LOGGER.error("failed to retrieve sequence: {}", e.getMessage());
-            throw new RuntimeException(e);
+        if (Entrypoint.getInstance().getConfig().getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
+            try {
+                long sequence = infoStore.getSequence();
+                this.wal.recover(infoStore.getSequence(), entry -> {
+                    this.executor.execute(new Payload(null, entry.command(), entry.sequence()));
+                });
+            } catch(IOException e) {
+                LOGGER.error("failed to recover WAL: {}", e.getMessage());
+                throw new RuntimeException(e);
+            } catch (RepositoryException e) {
+                LOGGER.error("failed to retrieve sequence: {}", e.getMessage());
+                throw new RuntimeException(e);
+            }
         }
     }
 
@@ -164,7 +167,7 @@ public class DatabaseEngine implements Engine {
                     for (Command command : finalCommands) {
 
                         Result result = null;
-                        if (command.isMutating() && this.isWALInitialized()) {
+                        if (command.isMutating() && Entrypoint.getInstance().getConfig().getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
                             // append into WAL
                             try {
                                 long seq = wal.append(command);

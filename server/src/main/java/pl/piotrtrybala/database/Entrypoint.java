@@ -50,12 +50,15 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = new EntrypointConfig(path);
-            try {
-                long segmentBytes = instance.config.getEngineConfig().getMaxWalSegmentBytes();
-                instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, segmentBytes);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            if (instance.config.getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
+                try {
+                    long segmentBytes = instance.config.getEngineConfig().getMaxWalSegmentBytes();
+                    instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, segmentBytes);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
+
             instance.infoStore = new SQLInfoStore();
             instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.wal, instance.infoStore);
 

@@ -25,7 +25,7 @@ public class HandshakeCommand implements Command {
 
     @Override
     public boolean isMutating() {
-        return false;
+        return true;
     }
 
     @Override
