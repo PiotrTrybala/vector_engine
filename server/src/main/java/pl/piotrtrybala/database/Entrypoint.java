@@ -32,36 +32,31 @@ public class Entrypoint {
     private Entrypoint() {
     }
 
-    public static synchronized void init() throws RuntimeException {
+    public static synchronized void init(String path) throws RuntimeException {
+        if (instance != null) {
+            return;  // already initialized
+        }
         LOGGER.info("initializing entrypoint...");
-        Entrypoint.init(EntrypointConfig.DEFAULT_CONFIG_PATH);
+
+        instance = new Entrypoint();
+        instance.config = new EntrypointConfig(path);
+        instance.infoStore = new SQLInfoStore();
+        instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.infoStore);
+
+        try {
+            instance.engine.init();
+        } catch (EngineException e) {
+            throw new RuntimeException(e);
+        }
         Entrypoint.initialized = true;
 
-        EntrypointConfig config = Entrypoint.getInstance().getConfig();
-
+        EntrypointConfig config = instance.config;
         WalManager.initialize(config.getEngineConfig());
-
         StorageManager.init(config.getEmbedderConfig());
         EmbeddersManager.initialize(config.getEmbedderConfig());
         AuthenticationManager.initialize(config.getAuthConfig());
 
         Runtime.getRuntime().addShutdownHook(new Thread(Entrypoint::shutdown));
-    }
-
-    public static synchronized void init(String path) {
-        if (instance == null) {
-            instance = new Entrypoint();
-            instance.config = new EntrypointConfig(path);
-
-            instance.infoStore = new SQLInfoStore();
-            instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.infoStore);
-
-            try {
-                instance.engine.init();
-            } catch (EngineException e) {
-                throw new RuntimeException(e);
-            }
-        }
     }
 
     public static synchronized Entrypoint getInstance() {
