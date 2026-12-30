@@ -12,6 +12,7 @@ import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
+import pl.piotrtrybala.database.engine.wal.WalManager;
 
 import java.io.IOException;
 
@@ -22,7 +23,6 @@ public class Entrypoint {
     private EntrypointConfig config;
     private Engine engine;
     private InfoStore infoStore;
-    private WAL wal;
 
     private static Entrypoint instance;
 
@@ -38,6 +38,8 @@ public class Entrypoint {
 
         EntrypointConfig config = Entrypoint.getInstance().getConfig();
 
+        WalManager.initialize(config.getEngineConfig());
+
         StorageManager.init(config.getEmbedderConfig());
         EmbeddersManager.initialize(config.getEmbedderConfig());
         AuthenticationManager.initialize(config.getAuthConfig());
@@ -49,18 +51,9 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = new EntrypointConfig(path);
-            LOGGER.info("current journal mode: {}", instance.config.getEngineConfig().getJournalMode().getMode());
-            if (instance.config.getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
-                try {
-                    long segmentBytes = instance.config.getEngineConfig().getMaxWalSegmentBytes();
-                    instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, segmentBytes);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
 
             instance.infoStore = new SQLInfoStore();
-            instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.wal, instance.infoStore);
+            instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.infoStore);
 
             try {
                 instance.engine.init();
@@ -80,8 +73,6 @@ public class Entrypoint {
     public EntrypointConfig getConfig() {
         return config;
     }
-
-    public WAL getWal() { return wal; }
 
     public void run() {
         if (!initialized) {

@@ -38,6 +38,7 @@ public class FileWal implements WAL, AutoCloseable {
     }
 
     public static WAL open(long maxWalSize) throws IOException {
+
         FileWal wal = new FileWal(maxWalSize);
         Files.createFile(wal.walPath);
 
