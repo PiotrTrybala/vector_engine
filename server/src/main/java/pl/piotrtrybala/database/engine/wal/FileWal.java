@@ -38,20 +38,21 @@ public class FileWal implements WAL, AutoCloseable {
     }
 
     public static WAL open(long maxWalSize) throws IOException {
-
         FileWal wal = new FileWal(maxWalSize);
-        Files.createFile(wal.walPath);
+        Path dir = wal.walPath.getParent();
+        Files.createDirectories(dir);
+        sync(dir.getParent());
 
-        if (wal.walPath.getParent() != null) sync(wal.walPath.getParent());
-        wal.lockChannel = FileChannel.open(wal.walPath.getParent().resolve("LOCK"), CREATE, WRITE);
+        wal.lockChannel = FileChannel.open(dir.resolve("LOCK"), CREATE, WRITE);
         boolean locked = false;
         try {
             locked = wal.lockChannel.tryLock() != null;
         } catch (OverlappingFileLockException ignored) {
-
+            // already open in this JVM
         } finally {
             if (!locked) wal.lockChannel.close();
         }
+        if (!locked) throw new IOException("wal already in use: " + wal.walPath);
         return wal;
     }
 

@@ -50,6 +50,18 @@ public class DatabaseEngine implements Engine {
         );
         this.parser = new CommandParser();
         this.executor = new Executor(this.infoStore);
+
+        // recover
+
+        try {
+            long lastSequence = infoStore.getSequence();
+            WalManager.getInstance().wal().recover(lastSequence, entry -> {
+                Command command = Command.deserialize(entry.payload());
+                this.executor.execute(new Payload(null, command, entry.sequence()));
+            });
+        } catch (RepositoryException | IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

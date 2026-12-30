@@ -6,6 +6,7 @@ import pl.piotrtrybala.database.engine.Engine;
 import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.DatabaseEngine;
+import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.wal.WAL;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
@@ -87,6 +88,16 @@ public class Entrypoint {
     }
 
     public static synchronized void shutdown() throws RuntimeException {
+
+        try {
+            long sequence = instance.infoStore.getSequence();
+            WalManager.getInstance().wal().checkpoint(sequence);
+        } catch (RepositoryException e) {
+            LOGGER.error("failed to retrieve sequence: {}", e.getMessage());
+        } catch (IOException e) {
+            LOGGER.error("failed to create checkpoint: {}", e.getMessage());
+        }
+
         StorageManager.shutdown();
         ConnectionManager.shutdown();
     }
