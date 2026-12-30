@@ -9,13 +9,12 @@ import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.Parser;
 import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
-import pl.piotrtrybala.database.engine.executor.WAL;
+import pl.piotrtrybala.database.engine.wal.WAL;
 import pl.piotrtrybala.database.engine.executor.database.Executor;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
 import pl.piotrtrybala.database.engine.executor.database.Payload;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
-import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 
 import java.io.IOException;

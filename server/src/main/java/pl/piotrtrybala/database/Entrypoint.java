@@ -6,14 +6,13 @@ import pl.piotrtrybala.database.engine.Engine;
 import pl.piotrtrybala.database.engine.embedder.EmbeddersManager;
 import pl.piotrtrybala.database.engine.EngineException;
 import pl.piotrtrybala.database.engine.DatabaseEngine;
-import pl.piotrtrybala.database.engine.executor.WAL;
+import pl.piotrtrybala.database.engine.wal.WAL;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
 import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 
-import javax.xml.crypto.Data;
 import java.io.IOException;
 
 public class Entrypoint {
