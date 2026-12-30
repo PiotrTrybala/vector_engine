@@ -52,11 +52,27 @@ public class EntrypointConfig {
         }
     }
 
+    public static enum JournalMode {
+        NONE("none"),
+        WAL("wal"),;
+
+        private final String mode;
+
+        JournalMode(String mode) {
+            this.mode = mode;
+        }
+
+        public String getMode() {
+            return mode;
+        }
+    }
+
     public static final int DEFAULT_PORT = 15575;
     public static final int DEFAULT_IDLE_TIMEOUT = 10000;
     public static final int DEFAULT_MAX_COMMAND_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_MAX_WAL_SEGMENT_BYTES = 64 << 20;
     public static final int DEFAULT_WORKER_POOL_SIZE = 10;
+    public static final JournalMode DEFAULT_JOURNAL_MODE = JournalMode.NONE;
 
     public static class EngineConfig {
 
@@ -65,6 +81,7 @@ public class EntrypointConfig {
         private int maxCommandBufferSize;
         private int maxWalSegmentBytes;
         private int workers;
+        private JournalMode journalMode;
 
         public EngineConfig() {
             this.port = DEFAULT_PORT;
@@ -72,6 +89,7 @@ public class EntrypointConfig {
             this.maxCommandBufferSize = DEFAULT_MAX_COMMAND_BUFFER_SIZE;
             this.maxWalSegmentBytes = DEFAULT_MAX_WAL_SEGMENT_BYTES;
             this.workers = DEFAULT_WORKER_POOL_SIZE;
+            this.journalMode = DEFAULT_JOURNAL_MODE;
         }
 
         public int getPort() {
@@ -112,6 +130,14 @@ public class EntrypointConfig {
 
         public void setMaxWalSegmentBytes(int maxWalSegmentBytes) {
             this.maxWalSegmentBytes = maxWalSegmentBytes;
+        }
+
+        public JournalMode getJournalMode() {
+            return journalMode;
+        }
+
+        public void setJournalMode(JournalMode journalMode) {
+            this.journalMode = journalMode;
         }
     }
 

@@ -7,14 +7,14 @@ public class Payload {
 
     private final EngineContext context;
     private final Command command;
-    private int sequence;
+    private long sequence = -1;
 
     public Payload(EngineContext context, Command command) {
         this.context = context;
         this.command = command;
     }
 
-    public Payload(EngineContext context, Command command, int sequence) {
+    public Payload(EngineContext context, Command command, long sequence) {
         this.context = context;
         this.command = command;
         this.sequence = sequence;
@@ -28,7 +28,7 @@ public class Payload {
         return command;
     }
 
-    public int getSequence() {
+    public long getSequence() {
         return sequence;
     }
 }

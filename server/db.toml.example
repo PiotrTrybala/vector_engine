@@ -3,6 +3,7 @@ port=15575
 idleTimeout=10
 maxCommandBufferSize=32768
 workers=10
+journal_mode="none" | "wal"
 
 [auth]
 rootPassword="root"

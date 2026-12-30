@@ -8,10 +8,14 @@ import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.Parser;
 import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
+import pl.piotrtrybala.database.engine.executor.WAL;
 import pl.piotrtrybala.database.engine.executor.database.Executor;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
 import pl.piotrtrybala.database.engine.executor.database.Payload;
+import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -31,9 +35,13 @@ public class DatabaseEngine implements Engine {
     private ExecutorService workerPool;
     private Parser<Command> parser;
     private pl.piotrtrybala.database.engine.executor.Executor<Result, Payload> executor;
+    private final WAL wal;
+    private final InfoStore infoStore;
 
-    public DatabaseEngine(EntrypointConfig.EngineConfig config) {
+    public DatabaseEngine(EntrypointConfig.EngineConfig config, WAL wal, InfoStore store) {
         this.config = config;
+        this.wal = wal;
+        this.infoStore = store;
     }
 
     @Override
@@ -42,7 +50,24 @@ public class DatabaseEngine implements Engine {
                 config.getWorkers()
         );
         this.parser = new CommandParser();
-        this.executor = new Executor();
+        this.executor = new Executor(this.infoStore);
+
+        try {
+            long sequence = infoStore.getSequence();
+            this.wal.recover(infoStore.getSequence(), entry -> {
+                this.executor.execute(new Payload(null, entry.command(), entry.sequence()));
+            });
+        } catch(IOException e) {
+            LOGGER.error("failed to recover WAL: {}", e.getMessage());
+            throw new RuntimeException(e);
+        } catch (RepositoryException e) {
+            LOGGER.error("failed to retrieve sequence: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean isWALInitialized() {
+        return this.wal != null;
     }
 
     @Override
@@ -139,10 +164,14 @@ public class DatabaseEngine implements Engine {
                     for (Command command : finalCommands) {
 
                         Result result = null;
-                        if (command.isMutating()){
+                        if (command.isMutating() && this.isWALInitialized()) {
                             // append into WAL
-                            int seq = 0;
-                            result = this.executor.execute(new Payload(context, command, seq));
+                            try {
+                                long seq = wal.append(command);
+                                result = this.executor.execute(new Payload(context, command, seq));
+                            } catch (IOException e) {
+                                LOGGER.error("failed to log into wal: {}", e.getMessage());
+                            }
                         } else {
                             result = this.executor.execute(new Payload(context, command));
                         }

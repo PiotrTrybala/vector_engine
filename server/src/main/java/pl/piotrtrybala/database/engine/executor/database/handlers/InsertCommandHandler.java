@@ -31,7 +31,7 @@ public class InsertCommandHandler implements CommandHandler {
     @Override
     public Result handle(EngineContext context, Command command) {
 
-        if (!context.isQuery()) {
+        if (context != null && !context.isQuery()) {
             return ResultBuilder.newBuilder()
                     .status(Status.NO_QUERY)
                     .error(Error.QUERY)

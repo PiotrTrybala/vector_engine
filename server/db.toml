@@ -1,8 +1,9 @@
 [engine]
 port=15575
 idleTimeout=10
-maxCommandBufferSize=32768
+maxCommandBufferSize=67108864 # 64MB
 workers=10
+journal_mode="wal"
 
 [auth]
 rootPassword="root"

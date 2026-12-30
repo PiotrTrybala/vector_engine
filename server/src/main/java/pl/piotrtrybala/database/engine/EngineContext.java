@@ -18,6 +18,11 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class EngineContext {
 
+    public enum ContextMode {
+        EXECUTION,
+        RECOVER
+    }
+
     private static final Logger LOGGER = LogManager.getLogger(EngineContext.class.getName());
 
     private final SocketChannel channel;
@@ -30,6 +35,8 @@ public class EngineContext {
 
     private volatile boolean isHandshake = false;
     private volatile boolean isQuery = false;
+
+    private volatile ContextMode mode = ContextMode.EXECUTION;
 
     public EngineContext(SocketChannel channel) {
         this.channel = channel;
@@ -83,7 +90,17 @@ public class EngineContext {
         isQuery = query;
     }
 
+    public ContextMode getMode() {
+        return mode;
+    }
+
+    public void setMode(ContextMode mode) {
+        this.mode = mode;
+    }
+
     public void write(byte[] data) throws IOException {
+        if (mode == ContextMode.RECOVER) return;
+
         if (data.length == 0) {
             return;
         }
@@ -99,6 +116,8 @@ public class EngineContext {
     }
 
     public void flush() throws IOException {
+        if (mode == ContextMode.RECOVER) return;
+
         writeLock.lock();
         try {
             while(!writeQueue.isEmpty()) {
@@ -141,6 +160,8 @@ public class EngineContext {
     }
 
     public void close() {
+        if (mode == ContextMode.RECOVER) return;
+
         writeLock.lock();
         try {
             writeQueue.clear();

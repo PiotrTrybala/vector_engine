@@ -10,7 +10,10 @@ import pl.piotrtrybala.database.engine.executor.WAL;
 import pl.piotrtrybala.database.engine.security.AuthenticationManager;
 import pl.piotrtrybala.database.engine.storage.ConnectionManager;
 import pl.piotrtrybala.database.engine.storage.StorageManager;
+import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 
+import javax.xml.crypto.Data;
 import java.io.IOException;
 
 public class Entrypoint {
@@ -19,6 +22,7 @@ public class Entrypoint {
 
     private EntrypointConfig config;
     private Engine engine;
+    private InfoStore infoStore;
     private WAL wal;
 
     private static Entrypoint instance;
@@ -46,12 +50,14 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = new EntrypointConfig(path);
-            instance.engine = new DatabaseEngine(instance.config.getEngineConfig());
             try {
-                instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, 64 << 20);
+                long segmentBytes = instance.config.getEngineConfig().getMaxWalSegmentBytes();
+                instance.wal = WAL.open(WAL.DEFAULT_WAL_PATH, segmentBytes);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
+            instance.infoStore = new SQLInfoStore();
+            instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.wal, instance.infoStore);
 
             try {
                 instance.engine.init();

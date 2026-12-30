@@ -8,6 +8,9 @@ import pl.piotrtrybala.database.engine.executor.database.handlers.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Result;
 import pl.piotrtrybala.database.engine.executor.enums.ExecutorError;
 import pl.piotrtrybala.database.engine.security.middleware.Middleware;
+import pl.piotrtrybala.database.engine.storage.RepositoryException;
+import pl.piotrtrybala.database.engine.storage.metadata.sql.SQLInfoStore;
+import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 
 import java.util.HashMap;
 import java.util.List;
@@ -17,9 +20,11 @@ public class Executor implements pl.piotrtrybala.database.engine.executor.Execut
 
     private static final Logger LOGGER = LogManager.getLogger(Executor.class.getName());
 
+    private final InfoStore infoStore;
     private final Map<CommandType, CommandHandler> handlers;
 
-    public Executor() {
+    public Executor(InfoStore store) {
+        this.infoStore = store;
         this.handlers = new HashMap<>();
         this.handlers.put(CommandType.HANDSHAKE, new HandshakeCommandHandler());
         this.handlers.put(CommandType.AUTH, new AuthCommandHandler());
@@ -35,6 +40,17 @@ public class Executor implements pl.piotrtrybala.database.engine.executor.Execut
 
     @Override
     public Result execute(Payload payload) {
+
+        if (payload.getSequence() != -1) { // wal is used
+            try {
+                long sequence = payload.getSequence();
+                infoStore.updateSequence(sequence);
+            } catch (RepositoryException e) {
+                LOGGER.error("failed to update wal sequence: {}", e.getMessage());
+                return new Error(ExecutorError.WAL);
+            }
+        }
+
         LOGGER.info("dispatching {}", payload.getCommand().getCommandType().toString());
         CommandHandler handler = this.handlers.get(payload.getCommand().getCommandType());
         if (handler == null) {
