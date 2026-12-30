@@ -9,7 +9,7 @@ public interface WAL {
 
     record Entry(long sequence, byte[] payload) {}
 
-    long append(byte[] payload);
+    long append(byte[] payload) throws IOException;
     void recover(long checkpointSequence, Consumer<Entry> applier) throws IOException;
     void checkpoint(long sequence) throws IOException;
 
