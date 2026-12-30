@@ -50,6 +50,7 @@ public class Entrypoint {
         if (instance == null) {
             instance = new Entrypoint();
             instance.config = new EntrypointConfig(path);
+            LOGGER.info("current journal mode: {}", instance.config.getEngineConfig().getJournalMode().getMode());
             if (instance.config.getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
                 try {
                     long segmentBytes = instance.config.getEngineConfig().getMaxWalSegmentBytes();

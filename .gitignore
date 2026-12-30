@@ -44,3 +44,4 @@ metadata.db-shm
 metadata.db-wal
 
 ./server/db.toml
+wal/**

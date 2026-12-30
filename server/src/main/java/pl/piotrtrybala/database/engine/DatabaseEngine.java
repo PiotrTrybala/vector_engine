@@ -54,8 +54,10 @@ public class DatabaseEngine implements Engine {
         this.executor = new Executor(this.infoStore);
 
         if (Entrypoint.getInstance().getConfig().getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
+            LOGGER.info("recovering from WAL...");
             try {
                 long sequence = infoStore.getSequence();
+                LOGGER.info("last sequence: {}", sequence);
                 this.wal.recover(infoStore.getSequence(), entry -> {
                     this.executor.execute(new Payload(null, entry.command(), entry.sequence()));
                 });
@@ -172,6 +174,7 @@ public class DatabaseEngine implements Engine {
                             try {
                                 long seq = wal.append(command);
                                 result = this.executor.execute(new Payload(context, command, seq));
+                                wal.checkpoint(seq);
                             } catch (IOException e) {
                                 LOGGER.error("failed to log into wal: {}", e.getMessage());
                             }

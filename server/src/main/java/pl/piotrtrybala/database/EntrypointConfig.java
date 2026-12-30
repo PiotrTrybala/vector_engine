@@ -79,7 +79,7 @@ public class EntrypointConfig {
     public static final int DEFAULT_MAX_COMMAND_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_MAX_WAL_SEGMENT_BYTES = 64 << 20;
     public static final int DEFAULT_WORKER_POOL_SIZE = 10;
-    public static final JournalMode DEFAULT_JOURNAL_MODE = JournalMode.NONE;
+    public static final JournalMode DEFAULT_JOURNAL_MODE = JournalMode.WAL;
 
     public static class EngineConfig {
 
