@@ -25,6 +25,7 @@ public class Node {
     private static final byte TYPE_LONG = 3;
     private static final byte TYPE_DOUBLE = 4;
     private static final byte TYPE_BOOLEAN = 5;
+    private static final byte TYPE_FLOAT_ARRAY = 6;
 
     public byte[] serialize() {
         try {
@@ -84,14 +85,14 @@ public class Node {
     }
 
 
-    
     private Node left;
     private ConditionType condition;
     private Node right;
 
     private Value value;
 
-    public Node() {}
+    public Node() {
+    }
 
     public Node(Node left, ConditionType condition, Node right) {
         this.left = left;
@@ -245,6 +246,10 @@ public class Node {
         } else if (val instanceof Boolean b) {
             out.writeByte(TYPE_BOOLEAN);
             out.writeBoolean(b);
+        } else if (val instanceof float[] floats) {
+            out.writeByte(TYPE_FLOAT_ARRAY);
+            out.writeInt(floats.length);
+            for (float f : floats) out.writeFloat(f);
         } else {
             throw new IllegalArgumentException("Unsupported Value type: " + val.getClass().getName());
         }
@@ -273,6 +278,16 @@ public class Node {
             case TYPE_BOOLEAN -> {
                 requireRemaining(buffer, 1, "boolean value");
                 yield buffer.get() != 0;
+            }
+            case TYPE_FLOAT_ARRAY -> {
+                requireRemaining(buffer, Integer.BYTES, "float array length");
+                int length = buffer.getInt();
+                if (length < 0 || length > buffer.remaining() / Float.BYTES) {
+                    throw new IllegalArgumentException("Invalid float array length: " + length);
+                }
+                float[] floats = new float[length];
+                for (int i = 0; i < length; i++) floats[i] = buffer.getFloat();
+                yield floats;
             }
             default -> throw new IllegalArgumentException("Unknown Value type tag: " + typeTag);
         };
