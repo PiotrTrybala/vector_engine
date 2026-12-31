@@ -41,14 +41,14 @@ public class CommandClassifierImpl implements CommandClassifier {
 
     @Override
     public boolean isUpdateCommand(List<Token> tokens) throws CommandException {
-        return tokens.getFirst().isKeyword(Keyword.UPDATE)
+        return tokens.size() >= 5 && tokens.getFirst().isKeyword(Keyword.UPDATE)
                 && tokens.get(2).isKeyword(Keyword.TYPE)
                 && tokens.get(4).isKeyword(Keyword.VALUE);
     }
 
     @Override
     public boolean isSelectCommand(List<Token> tokens) throws CommandException {
-        return tokens.getFirst().isKeyword(Keyword.SELECT)
+        return tokens.size() >= 3 && tokens.getFirst().isKeyword(Keyword.SELECT)
                 && tokens.get(2).isKeyword(Keyword.FROM);
     }
 
