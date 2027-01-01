@@ -148,11 +148,79 @@ public class EntrypointConfig {
         }
     }
 
+    public enum TlsVersion {
+        TLS12("TLSv1.2");
+
+        private final String version;
+
+        TlsVersion(String version) {
+            this.version = version;
+        }
+
+        @Override
+        public String toString() {
+            return version;
+        }
+
+        public static TlsVersion from(String raw) {
+            String value = raw.trim().toLowerCase();
+            if (value.equals("tlsv1.2")) return TlsVersion.TLS12;
+            throw new IllegalArgumentException("unknown tls version: " + raw);
+        }
+    }
+
+    public static boolean DEFAULT_ENABLE_TLS = false;
+    public static TlsVersion DEFAULT_TLS_VERSION = TlsVersion.TLS12;
+    public static String DEFAULT_KEYSTORE_PATH = "/keystore.p12";
+
+    public static class TLSConfig {
+        private boolean enableTls;
+        private TlsVersion tlsVersion;
+        private String keystorePath;
+
+        public TLSConfig() {
+            this.enableTls = DEFAULT_ENABLE_TLS;
+            this.tlsVersion = DEFAULT_TLS_VERSION;
+            this.keystorePath = DEFAULT_KEYSTORE_PATH;
+        }
+
+        public TLSConfig(boolean enableTls, TlsVersion tlsVersion, String keystorePath) {
+            this.enableTls = enableTls;
+            this.tlsVersion = tlsVersion;
+            this.keystorePath = keystorePath;
+        }
+
+        public boolean isEnableTls() {
+            return enableTls;
+        }
+
+        public void setEnableTls(boolean enableTls) {
+            this.enableTls = enableTls;
+        }
+
+        public TlsVersion getTlsVersion() {
+            return tlsVersion;
+        }
+
+        public void setTlsVersion(TlsVersion tlsVersion) {
+            this.tlsVersion = tlsVersion;
+        }
+
+        public String getKeystorePath() {
+            return keystorePath;
+        }
+
+        public void setKeystorePath(String keystorePath) {
+            this.keystorePath = keystorePath;
+        }
+    }
+
     public static final int DEFAULT_EMBEDDING_DIMENSIONS = 4; // dev config
     public static final int DEFAULT_MAX_WRITE_BUFFER_SIZE = Short.MAX_VALUE;
     public static final int DEFAULT_CHUNK_BUFFER_SIZE = 4096;
     public static final int DEFAULT_MAX_INDEX_ELEMENT_COUNT = 10000;
     public static final String DEFAULT_EMBEDDINGS_INDEX_PATH = "./emb.data";
+
     public static class EmbedderConfig {
 
         private int embeddingDimensions;
@@ -205,11 +273,13 @@ public class EntrypointConfig {
     private final AuthConfig authConfig;
     private final EngineConfig engineConfig;
     private final EmbedderConfig embedderConfig;
+    private final TLSConfig tlsConfig;
 
     public EntrypointConfig() {
         this.authConfig = new AuthConfig();
         this.engineConfig = new EngineConfig();
         this.embedderConfig = new EmbedderConfig();
+        this.tlsConfig = new TLSConfig();
     }
 
     private static class Engine {
@@ -225,6 +295,12 @@ public class EntrypointConfig {
         public boolean snapshot;
         public int indexSnapshotInterval;
         public int dbSnapshotInterval;
+    }
+
+    private static class Tls {
+        public boolean enableTls;
+        public String tlsVersion;
+        public String keystorePath;
     }
 
     private static class Auth {
@@ -247,13 +323,14 @@ public class EntrypointConfig {
             this.engineConfig = new EngineConfig();
             this.authConfig = new AuthConfig();
             this.embedderConfig = new EmbedderConfig();
+            this.tlsConfig = new TLSConfig();
             return;
         }
         Toml toml = new Toml().read(file);
 
         try {
             Engine engine = toml.getTable("engine").to(Engine.class);
-//            Snapshot snapshot = toml.getTable("snapshot").to(Snapshot.class);
+            Tls tls = toml.getTable("tls").to(Tls.class);
             Auth auth = toml.getTable("auth").to(Auth.class);
             Embedder embedder = toml.getTable("embedder").to(Embedder.class);
 
@@ -264,6 +341,11 @@ public class EntrypointConfig {
             this.engineConfig.setMaxWalSegmentBytes(engine.maxWalSegmentBytes);
             this.engineConfig.setWorkers(engine.workers);
             this.engineConfig.setJournalMode(JournalMode.valueOf(engine.journalMode));
+
+            this.tlsConfig = new TLSConfig();
+            this.tlsConfig.setEnableTls(tls.enableTls);
+            this.tlsConfig.setTlsVersion(TlsVersion.from(tls.tlsVersion));
+            this.tlsConfig.setKeystorePath(tls.keystorePath);
 
             this.authConfig = new AuthConfig();
             this.authConfig.setUsername(auth.username);
@@ -281,6 +363,10 @@ public class EntrypointConfig {
 
     public AuthConfig getAuthConfig() {
         return authConfig;
+    }
+
+    public TLSConfig getTlsConfig() {
+        return tlsConfig;
     }
 
     public EngineConfig getEngineConfig() {

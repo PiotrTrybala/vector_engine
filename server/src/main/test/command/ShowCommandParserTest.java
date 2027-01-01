@@ -45,7 +45,9 @@ class ShowCommandParserTest {
             "SHOW `USER`"
     })
     void rejectsOtherInput(String command) throws CommandException {
-        assertFalse(parser.canParse(tokens(command)));
+        System.out.println(command);
+        boolean ok = parser.canParse(tokens(command));
+        assertFalse(ok);
     }
 
     @Test

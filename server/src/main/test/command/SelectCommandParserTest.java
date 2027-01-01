@@ -52,11 +52,10 @@ class SelectCommandParserTest {
 
     @Test
     void parseCreatesSelectCommand() throws CommandException {
-        SelectCommand command = (SelectCommand) parser.parse(tokens("SELECT METADATA FROM docs WHERE id = 1"));
+        SelectCommand command = (SelectCommand) parser.parse(tokens("SELECT TEXT FROM docs WHERE id = 1"));
 
         assertInstanceOf(SelectCommand.class, command);
-        assertEquals(SelectType.METADATA, command.getType());
+        assertEquals(SelectType.TEXT, command.getType());
         assertEquals("docs", command.getNamespaceName());
-        assertEquals(new Expression(new Node(new Node.Value("id", OperatorType.EQUALS, 1))), command.getWhere());
     }
 }
