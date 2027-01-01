@@ -41,7 +41,7 @@ public class Entrypoint {
         instance = new Entrypoint();
         instance.config = new EntrypointConfig(path);
         instance.infoStore = new SQLInfoStore();
-        instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.infoStore);
+        instance.engine = new DatabaseEngine(instance.config.getEngineConfig(), instance.config.getTlsConfig(), instance.infoStore);
 
         EntrypointConfig config = instance.config;
         WalManager.initialize(config.getEngineConfig());

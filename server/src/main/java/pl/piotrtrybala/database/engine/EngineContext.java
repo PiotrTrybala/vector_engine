@@ -5,16 +5,16 @@ import org.apache.logging.log4j.Logger;
 import pl.piotrtrybala.database.engine.security.session.Session;
 import pl.piotrtrybala.database.engine.storage.types.Namespace;
 import pl.piotrtrybala.database.engine.storage.types.User;
+import tlschannel.ServerTlsChannel;
 
+import javax.net.ssl.SSLContext;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.channels.ByteChannel;
 import java.nio.channels.SelectionKey;
-import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class EngineContext {
 
@@ -25,37 +25,57 @@ public class EngineContext {
 
     private static final Logger LOGGER = LogManager.getLogger(EngineContext.class.getName());
 
-    private final SocketChannel channel;
-    private final Lock writeLock = new ReentrantLock();
-    private final Deque<ByteBuffer> writeQueue = new ArrayDeque<>();
+    private final ByteChannel channel;
+    private final Queue<ByteBuffer> writeQueue = new ConcurrentLinkedQueue<>();
 
     private volatile SelectionKey key;
-    private volatile Session session = null;
-    private volatile Namespace currentNamespace = null;
+    private volatile Runnable wakeup = () -> {};
+    private volatile Session session;
+    private volatile Namespace currentNamespace;
 
-    private volatile boolean isHandshake = false;
-    private volatile boolean isQuery = false;
+    private volatile boolean handshake;
+    private volatile boolean query;
+    private volatile boolean busy;
+    private volatile boolean closeRequested;
 
     private volatile ContextMode mode = ContextMode.EXECUTION;
 
-    public EngineContext(SocketChannel channel) {
-        this.channel = channel;
+    public EngineContext(boolean tls, SSLContext ssl, SocketChannel channel) {
+        this.channel = tls ? ServerTlsChannel.newBuilder(channel, ssl).build() : channel;
+    }
+
+    private EngineContext() {
+        this.channel = null;
+        this.mode = ContextMode.RECOVER;
+    }
+
+    public static EngineContext forRecovery() {
+        return new EngineContext();
+    }
+
+    void attach(SelectionKey key, Runnable wakeup) {
+        this.key = key;
+        this.wakeup = wakeup;
     }
 
     public void attachKey(SelectionKey key) {
         this.key = key;
     }
 
-    public SocketChannel getChannel() {
-        return this.channel;
+    SelectionKey key() {
+        return key;
+    }
+
+    public ByteChannel getChannel() {
+        return channel;
     }
 
     public boolean isAuthenticated() {
-        return this.session != null;
+        return session != null;
     }
 
     public Session getSession() {
-        return this.session;
+        return session;
     }
 
     public void setSession(Session session) {
@@ -75,19 +95,19 @@ public class EngineContext {
     }
 
     public boolean isHandshake() {
-        return isHandshake;
+        return handshake;
     }
 
     public void setHandshake(boolean handshake) {
-        isHandshake = handshake;
+        this.handshake = handshake;
     }
 
     public boolean isQuery() {
-        return isQuery;
+        return query;
     }
 
     public void setQuery(boolean query) {
-        isQuery = query;
+        this.query = query;
     }
 
     public ContextMode getMode() {
@@ -98,85 +118,56 @@ public class EngineContext {
         this.mode = mode;
     }
 
+    /** True while a worker is executing this client's commands. */
+    boolean isBusy() {
+        return busy;
+    }
+
+    void setBusy(boolean busy) {
+        this.busy = busy;
+    }
+
+    boolean isCloseRequested() {
+        return closeRequested;
+    }
+
     public void write(byte[] data) throws IOException {
-        if (mode == ContextMode.RECOVER) return;
-
-        if (data.length == 0) {
-            return;
-        }
-
-        writeLock.lock();
-
-        try {
-            writeQueue.addLast(ByteBuffer.wrap(data));
-            enableWrite();
-        } finally {
-            writeLock.unlock();
-        }
+        if (mode == ContextMode.RECOVER || data.length == 0) return;
+        writeQueue.add(ByteBuffer.wrap(data));
     }
 
     public void flush() throws IOException {
         if (mode == ContextMode.RECOVER) return;
-
-        writeLock.lock();
-        try {
-            while(!writeQueue.isEmpty()) {
-                ByteBuffer buffer = writeQueue.peekFirst();
-                int written = channel.write(buffer);
-                if (written == 0 || buffer.hasRemaining()) {
-                    enableWrite();
-                    return;
-                }
-                writeQueue.pollFirst();
-            }
-            disableWrite();
-        } finally {
-            writeLock.unlock();
-        }
+        wakeup.run();
     }
 
-    private void enableWrite() {
-        SelectionKey currentKey = this.key;
-        if (currentKey != null && currentKey.isValid()) {
-            int ops = currentKey.interestOps();
-            if ((ops & SelectionKey.OP_WRITE) == 0) {
-                currentKey.interestOps(ops | SelectionKey.OP_WRITE);
-                Selector selector = currentKey.selector();
-                if (selector != null) {
-                    selector.wakeup();
-                }
-            }
-        }
-    }
-
-    private void disableWrite() {
-        SelectionKey currentKey = this.key;
-        if (currentKey != null && currentKey.isValid()) {
-            int ops = currentKey.interestOps();
-            if ((ops & SelectionKey.OP_WRITE) != 0) {
-                currentKey.interestOps(ops & ~SelectionKey.OP_WRITE);
-            }
-        }
-    }
-
+    /** Closes the connection once the queued data has been sent. */
     public void close() {
         if (mode == ContextMode.RECOVER) return;
-
-        writeLock.lock();
-        try {
-            writeQueue.clear();
-            SelectionKey currentKey = this.key;
-            if (currentKey != null) {
-                currentKey.cancel();
-            }
-            if (channel != null && channel.isOpen()) {
-                channel.close();
-            }
-        } catch (IOException e) {
-            LOGGER.error("failed to close socket channel: {}", e.getMessage());
-        } finally {
-            writeLock.unlock();
-        }
+        closeRequested = true;
+        wakeup.run();
     }
 
+    /** Selector thread only. Returns false if the socket cannot take more data yet. */
+    boolean drain() throws IOException {
+        ByteBuffer buffer;
+        while ((buffer = writeQueue.peek()) != null) {
+            channel.write(buffer);  // with TLS this may throw Needs...Exception
+            if (buffer.hasRemaining()) return false;
+            writeQueue.poll();
+        }
+        return true;
+    }
+
+    /** Selector thread only. */
+    void closeNow() {
+        writeQueue.clear();
+        SelectionKey current = key;
+        if (current != null) current.cancel();
+        try {
+            if (channel != null && channel.isOpen()) channel.close();
+        } catch (IOException e) {
+            LOGGER.warn("failed to close connection: {}", e.getMessage());
+        }
+    }
 }

@@ -5,7 +5,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.File;
-import java.nio.file.Path;
 
 public class EntrypointConfig {
 
@@ -190,7 +189,7 @@ public class EntrypointConfig {
             this.keystorePath = keystorePath;
         }
 
-        public boolean isEnableTls() {
+        public boolean enableTls() {
             return enableTls;
         }
 

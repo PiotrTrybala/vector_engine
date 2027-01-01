@@ -2,29 +2,32 @@ package pl.piotrtrybala.database.engine;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import pl.piotrtrybala.database.Entrypoint;
 import pl.piotrtrybala.database.EntrypointConfig;
 import pl.piotrtrybala.database.command.Command;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.CommandParser;
 import pl.piotrtrybala.database.command.Parser;
 import pl.piotrtrybala.database.engine.embedder.EmbeddingUtils;
-import pl.piotrtrybala.database.engine.wal.WAL;
 import pl.piotrtrybala.database.engine.executor.database.Executor;
+import pl.piotrtrybala.database.engine.executor.database.Payload;
 import pl.piotrtrybala.database.engine.executor.database.results.base.*;
 import pl.piotrtrybala.database.engine.executor.database.results.base.Error;
-import pl.piotrtrybala.database.engine.executor.database.Payload;
 import pl.piotrtrybala.database.engine.storage.RepositoryException;
 import pl.piotrtrybala.database.engine.storage.metadata.stores.InfoStore;
 import pl.piotrtrybala.database.engine.wal.WalManager;
+import tlschannel.NeedsReadException;
+import tlschannel.NeedsWriteException;
 
+import javax.net.ssl.SSLContext;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -32,203 +35,236 @@ public class DatabaseEngine implements Engine {
 
     private static final Logger LOGGER = LogManager.getLogger(DatabaseEngine.class.getName());
 
-    private final EntrypointConfig.EngineConfig config;
+    private final EntrypointConfig.EngineConfig engineConfig;
+    private final EntrypointConfig.TLSConfig tlsConfig;
+    private final InfoStore infoStore;
+
     private ExecutorService workerPool;
     private Parser<Command> parser;
     private pl.piotrtrybala.database.engine.executor.Executor<Result, Payload> executor;
-    private final InfoStore infoStore;
+    private SSLContext sslContext;
+    private Selector selector;
 
-    public DatabaseEngine(EntrypointConfig.EngineConfig config, InfoStore store) {
-        this.config = config;
-        this.infoStore = store;
+    private final Queue<Runnable> selectorTasks = new ConcurrentLinkedQueue<>();
+
+    private final Object walLock = new Object();
+    private boolean walFailed;
+
+    public DatabaseEngine(EntrypointConfig.EngineConfig engineConfig, EntrypointConfig.TLSConfig tlsConfig,
+                          InfoStore infoStore) {
+        this.engineConfig = engineConfig;
+        this.tlsConfig = tlsConfig;
+        this.infoStore = infoStore;
     }
 
     @Override
     public void init() throws EngineException {
-        this.workerPool = Executors.newFixedThreadPool(
-                config.getWorkers()
-        );
-        this.parser = new CommandParser();
-        this.executor = new Executor(this.infoStore);
-
-        // recover
+        workerPool = Executors.newFixedThreadPool(engineConfig.getWorkers());
+        parser = new CommandParser();
+        executor = new Executor(infoStore);
 
         try {
-            long lastSequence = infoStore.getSequence();
-            WalManager.getInstance().wal().recover(lastSequence, entry -> {
-                Command command = Command.deserialize(entry.payload());
-                this.executor.execute(new Payload(null, command, entry.sequence()));
-            });
-        } catch (RepositoryException | IOException e) {
-            throw new RuntimeException(e);
+            if (tlsConfig.enableTls()) {
+                sslContext = ContextFactory.authenticatedContext(tlsConfig.getTlsVersion().toString());
+            }
+            if (isWalEnabled()) recover();
+        } catch (GeneralSecurityException | RepositoryException | IOException e) {
+            throw new RuntimeException("failed to initialize engine", e);
         }
+    }
+
+    private boolean isWalEnabled() {
+        return engineConfig.getJournalMode() == EntrypointConfig.JournalMode.WAL;
+    }
+
+    private void recover() throws RepositoryException, IOException {
+        WalManager.getInstance().wal().recover(infoStore.getSequence(), entry -> {
+            Command command = Command.deserialize(entry.payload());
+            executor.execute(new Payload(EngineContext.forRecovery(), command, entry.sequence()));
+        });
     }
 
     @Override
     public void run() throws EngineException {
+        try (Selector openSelector = Selector.open();
+             ServerSocketChannel serverChannel = ServerSocketChannel.open()) {
 
-        try (Selector selector = Selector.open();
-             ServerSocketChannel serverChannel = ServerSocketChannel.open()
-        ) {
-
-            serverChannel.bind(new InetSocketAddress(config.getPort()));
-            serverChannel.configureBlocking(false);
+            selector = openSelector;
             serverChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
+            serverChannel.bind(new InetSocketAddress(engineConfig.getPort()));
+            serverChannel.configureBlocking(false);
             serverChannel.register(selector, SelectionKey.OP_ACCEPT);
 
-            while (true) {
+            while (!Thread.currentThread().isInterrupted()) {
                 selector.select();
 
-                Set<SelectionKey> selectionKeys = selector.selectedKeys();
-                Iterator<SelectionKey> iterator = selectionKeys.iterator();
+                Runnable task;
+                while ((task = selectorTasks.poll()) != null) task.run();
 
+                Iterator<SelectionKey> iterator = selector.selectedKeys().iterator();
                 while (iterator.hasNext()) {
                     SelectionKey key = iterator.next();
                     iterator.remove();
-
-                    if (!key.isValid()) {
-                        continue;
-                    }
+                    if (!key.isValid()) continue;
 
                     if (key.isAcceptable()) {
-                        accept(selector, serverChannel);
-                    } else if (key.isReadable()) {
-                        key.interestOps(key.interestOps() & ~SelectionKey.OP_READ);
-                        read(selector, key);
+                        accept(serverChannel);
+                    } else {
+                        service((EngineContext) key.attachment());
                     }
                 }
             }
-
         } catch (IOException e) {
-            LOGGER.error("engine io error: {}", e.getMessage());
+            throw new UncheckedEngineFailure(e);
         } finally {
             workerPool.shutdown();
         }
     }
 
-    private void accept(Selector selector, ServerSocketChannel serverChannel) throws IOException {
-        SocketChannel socketChannel = serverChannel.accept();
-        socketChannel.configureBlocking(false);
-
-        EngineContext context = new EngineContext(socketChannel);
-        socketChannel.register(selector, SelectionKey.OP_READ, context);
-        LOGGER.info("accepted new connection from {}", socketChannel.getRemoteAddress());
+    private static final class UncheckedEngineFailure extends RuntimeException {
+        UncheckedEngineFailure(IOException cause) {
+            super("engine io error", cause);
+        }
     }
 
-    private void read(Selector selector, SelectionKey key) {
-        EngineContext context = (EngineContext) key.attachment();
-        context.attachKey(key);
+    private void accept(ServerSocketChannel serverChannel) {
+        SocketChannel socket = null;
+        try {
+            socket = serverChannel.accept();
+            if (socket == null) return;
+            socket.configureBlocking(false);
 
-        SocketChannel channel = context.getChannel();
-        if (channel == null) {
+            EngineContext context = new EngineContext(tlsConfig.enableTls(), sslContext, socket);
+            SelectionKey key = socket.register(selector, SelectionKey.OP_READ, context);
+            context.attach(key, () -> {
+                selectorTasks.add(() -> service(context));
+                selector.wakeup();
+            });
+            LOGGER.info("accepted new connection from {}", socket.getRemoteAddress());
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("failed to accept connection: {}", e.getMessage());
+            try {
+                if (socket != null) socket.close();
+            } catch (IOException ignored) {
+                // nothing more to do
+            }
+        }
+    }
+
+    /**
+     * Moves a connection forward: sends queued data, then reads the next request.
+     * Runs on the selector thread only, so TLS and interestOps need no locking.
+     */
+    private void service(EngineContext context) {
+        SelectionKey key = context.key();
+        if (!key.isValid()) return;
+        try {
+            if (!context.drain()) {
+                key.interestOps(SelectionKey.OP_WRITE);
+            } else if (context.isCloseRequested()) {
+                context.closeNow();
+            } else if (context.isBusy()) {
+                key.interestOps(0);  // no new request until this one is done
+            } else {
+                read(context, key);
+            }
+        } catch (NeedsReadException e) {
+            key.interestOps(SelectionKey.OP_READ);
+        } catch (NeedsWriteException e) {
+            key.interestOps(SelectionKey.OP_WRITE);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("closing client: {}", e.getMessage());
+            context.closeNow();  // one bad client must not stop the server
+        }
+    }
+
+    private void read(EngineContext context, SelectionKey key) throws IOException {
+        ByteBuffer buffer = ByteBuffer.allocate(engineConfig.getMaxCommandBufferSize());
+        int interest = SelectionKey.OP_READ;
+        try {
+            // Read until nothing is left: TLS may hold data the selector cannot see.
+            while (buffer.hasRemaining()) {
+                int n = context.getChannel().read(buffer);
+                if (n < 0) {
+                    context.closeNow();
+                    return;
+                }
+                if (n == 0) break;
+            }
+        } catch (NeedsReadException e) {
+            // everything available has been read
+        } catch (NeedsWriteException e) {
+            interest = SelectionKey.OP_WRITE;
+        }
+
+        if (buffer.position() == 0) {
+            key.interestOps(interest);
+            return;
+        }
+        if (!buffer.hasRemaining()) {
+            LOGGER.warn("request too large, closing client");
+            context.closeNow();
             return;
         }
 
-        ByteBuffer buffer = ByteBuffer.allocate(config.getMaxCommandBufferSize());
+        buffer.flip();
+        char[] source = StandardCharsets.UTF_8.decode(buffer).toString().toCharArray();
+        context.setBusy(true);
+        key.interestOps(0);
+        workerPool.execute(() -> process(context, source));
+    }
+
+    /** Runs on a worker thread. */
+    private void process(EngineContext context, char[] source) {
         try {
-            int bytesRead = channel.read(buffer);
-            if (bytesRead == -1) {
-                closeClient(context);
-                return;
-            }
-            buffer.flip();
-
-            List<Command> commands;
-            try {
-                char[] source = StandardCharsets.UTF_8.decode(buffer).toString().toCharArray();
-                commands = parser.parse(source);
-            } catch (CommandException e) {
-                LOGGER.error("failed to parse commands: {}", e.getMessage());
-
-                ErrorResult result = new ErrorResult(Source.PARSER, Status.NOT_PARSED, Error.FAILED_TO_PARSE);
-                result.setData(new HashMap<>(Map.of(
-                        "message", e.getMessage()
-                )));
-                enableRead(key);
+            for (Command command : parser.parse(source)) {
+                Result result = execute(context, command);
                 context.write(EmbeddingUtils.toBytes(result.getResult()));
                 context.flush();
-                buffer.clear();
-                return;
-            }
 
-
-            List<Command> finalCommands = commands;
-            workerPool.submit(() -> {
-                try {
-                    for (Command command : finalCommands) {
-
-                        Result result = null;
-                        if (command.isMutating() && Entrypoint.getInstance().getConfig().getEngineConfig().getJournalMode() == EntrypointConfig.JournalMode.WAL) {
-                            try {
-                                long seq = WalManager.getInstance().wal().append(command.serialize());
-                                result = this.executor.execute(new Payload(context, command, seq));
-                            } catch (IOException e) {
-                                LOGGER.error("failed to log into wal: {}", e.getMessage());
-                            }
-                        } else {
-                            result = this.executor.execute(new Payload(context, command));
-                        }
-
-                        BaseResult baseResult = (BaseResult) result;
-
-                        if ((baseResult.getSource() == Source.HANDSHAKE && baseResult.isHandshakeError())
-                                || (baseResult.getSource() == Source.QUERY && baseResult.isQueryError())) {
-                            char[] output = result.getResult();
-                            context.write(EmbeddingUtils.toBytes(output));
-                            context.flush();
-                            return;
-                        }
-
-                        char[] output = result.getResult();
-                        context.write(EmbeddingUtils.toBytes(output));
-                        context.flush();
-                    }
-                } catch (IOException e) {
-                    LOGGER.error("failed to write data to client: {}", e.getMessage());
-                } catch (Exception e) {
-                    LOGGER.error("failed to execute command: {}", e.getMessage());
-                    try {
-                        context.write(EmbeddingUtils.toBytes(e.getMessage().toCharArray()));
-                        context.flush();
-                    } catch (IOException ex) {
-                        LOGGER.error("could not write data to client: {}", e.getMessage());
-                    }
-                } finally {
-                    try {
-                        if (key.isValid()) {
-                            this.enableRead(key);
-                            key.selector().wakeup();
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
-            });
-
-            buffer.clear();
-        } catch (IOException e) {
-            LOGGER.warn("connection error with client: {}", e.getMessage());
-            this.closeClient(context);
-        }
-    }
-
-    private void enableRead(SelectionKey key) {
-        try {
-            synchronized (key) {
-                if (key.isValid()) {
-                    key.interestOps(key.interestOps() | SelectionKey.OP_READ);
-                    key.selector().wakeup();
+                BaseResult base = (BaseResult) result;
+                if ((base.getSource() == Source.HANDSHAKE && base.isHandshakeError())
+                        || (base.getSource() == Source.QUERY && base.isQueryError())) {
+                    break;
                 }
             }
-        } catch (CancelledKeyException ignored) {
-        }
-    }
-
-    private void closeClient(EngineContext context) {
-        try {
-            LOGGER.info("closing client connection");
-            context.close();
+        } catch (CommandException e) {
+            LOGGER.warn("failed to parse commands: {}", e.getMessage());
+            ErrorResult result = new ErrorResult(Source.PARSER, Status.NOT_PARSED, Error.FAILED_TO_PARSE);
+            result.setData(new HashMap<>(Map.of("message", String.valueOf(e.getMessage()))));
+            send(context, result.getResult());
         } catch (Exception e) {
-            LOGGER.error("failed to close client: {}", e.getMessage());
+            LOGGER.error("failed to execute command", e);
+            send(context, "internal error".toCharArray());
+        } finally {
+            context.setBusy(false);
+            selectorTasks.add(() -> service(context));  // send the rest, read again
+            selector.wakeup();
+        }
+    }
+
+    private Result execute(EngineContext context, Command command) throws IOException {
+        if (!command.isMutating() || !isWalEnabled()) {
+            return executor.execute(new Payload(context, command));
+        }
+        synchronized (walLock) {
+            if (walFailed) throw new IOException("writes are disabled until restart");
+            long sequence = WalManager.getInstance().wal().append(command.serialize());
+            try {
+                return executor.execute(new Payload(context, command, sequence));
+            } catch (RuntimeException e) {
+                walFailed = true;  // logged but maybe not applied: recovery must replay it
+                throw e;
+            }
+        }
+    }
+
+    private void send(EngineContext context, char[] message) {
+        try {
+            context.write(EmbeddingUtils.toBytes(message));
+            context.flush();
+        } catch (IOException e) {
+            LOGGER.warn("could not write to client: {}", e.getMessage());
         }
     }
 }

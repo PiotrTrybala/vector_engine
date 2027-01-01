@@ -93,6 +93,11 @@
             <version>6.1.3</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.github.marianobarrios</groupId>
+            <artifactId>tls-channel</artifactId>
+            <version>0.8.0</version>
+        </dependency>
     </dependencies>
 
 </project>
