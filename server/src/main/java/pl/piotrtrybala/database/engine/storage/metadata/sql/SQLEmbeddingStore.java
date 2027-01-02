@@ -170,12 +170,13 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public boolean delete(Integer id) throws RepositoryException {
-        String sql = "DELETE FROM embeddings WHERE id = ?;";
-        try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
+        String sql = "UPDATE embeddings SET tombstone_flag = 1 WHERE id = ?;";
+        try (Connection connection = ConnectionManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new RepositoryException("failed to update embedding");
+            throw new RepositoryException("failed to update embedding", e);
         }
     }
 }

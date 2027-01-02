@@ -45,3 +45,4 @@ metadata.db-wal
 
 ./server/db.toml
 wal/**
+*/**/keystore.p12

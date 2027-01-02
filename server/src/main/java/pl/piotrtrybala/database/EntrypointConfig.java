@@ -168,7 +168,7 @@ public class EntrypointConfig {
         }
     }
 
-    public static boolean DEFAULT_ENABLE_TLS = false;
+    public static boolean DEFAULT_ENABLE_TLS = true; // dev
     public static TlsVersion DEFAULT_TLS_VERSION = TlsVersion.TLS12;
     public static String DEFAULT_KEYSTORE_PATH = "/keystore.p12";
 
