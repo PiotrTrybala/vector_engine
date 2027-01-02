@@ -36,6 +36,7 @@ public class Executor implements pl.piotrtrybala.database.engine.executor.Execut
         this.handlers.put(CommandType.PASSWORD, new PasswordCommandHandler());
         this.handlers.put(CommandType.UPDATE, new UpdateCommandHandler());
         this.handlers.put(CommandType.SELECT, new SelectCommandHandler());
+        this.handlers.put(CommandType.DELETE, new DeleteCommandHandler());
     }
 
     @Override

@@ -10,12 +10,15 @@ public enum Error {
     EMBEDDINGS_NOT_UPDATED("embeddings could not updated"),
     METADATA_NOT_UPDATED("embeddings metadata could not updated"),
     EMBEDDING_NOT_FOUND("embedding was not found"),
+    NO_ID("id was not found"),
     NOT_IMPLEMENTED("feature is not implemented"),
     NOT_IN_SYNC("index is not synchronized"),
     NOT_SUPPORTED("action is not supported"),
     EMBEDDINGS_NOT_FOUND("embeddings could not be found"),
     FAILED_TO_PARSE("failed to parse commands"),
-    INVALID_DATATYPE("invalid datatype"),;
+    INVALID_DATATYPE("invalid datatype"),
+    WHERE_REQUIRED("where clause is required for this command"),
+    FAILED_TO_DELETE("failed to delete embeddings from index"),;
 
     private final String message;
 

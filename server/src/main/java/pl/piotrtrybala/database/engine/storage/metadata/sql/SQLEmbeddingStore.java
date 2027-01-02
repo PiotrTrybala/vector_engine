@@ -23,7 +23,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public Optional<Embedding> findById(Integer id) throws RepositoryException {
-        String sql = "SELECT * FROM embeddings WHERE id = ?";
+        String sql = "SELECT * FROM embeddings WHERE id = ? and tombstone_flag = 0";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
 
@@ -58,7 +58,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public List<Embedding> findAll(int namespaceId) throws RepositoryException {
-        String sql = "SELECT * FROM embeddings WHERE namespace_id = ?";
+        String sql = "SELECT * FROM embeddings WHERE namespace_id = ? and tombstone_flag = 0";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             List<Embedding> embeddings = new ArrayList<>();
@@ -87,7 +87,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
 
     @Override
     public List<Embedding> findAllWithPagination(int namespaceId, int limit, int offset) throws RepositoryException {
-        String sql = "SELECT * FROM embeddings WHERE namespace_id = ? and id > ? limit ?";
+        String sql = "SELECT * FROM embeddings WHERE namespace_id = ? and tombstone_flag = 0 and id > ? limit ?";
 
         try (Connection connection = ConnectionManager.getConnection(); PreparedStatement stmt = connection.prepareStatement(sql)) {
             List<Embedding> embeddings = new ArrayList<>();

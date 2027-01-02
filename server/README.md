@@ -150,10 +150,11 @@ Deletes entity. Supports only embeddings by id
 
 Required permissions: <u>namespaces.delete</u>
 
-    DELETE EMBEDDING WHERE id = <id>;
+    DELETE EMBEDDING FROM <namespace_name> WHERE id = <id>;
 
 Parameters:
 - entityType: what have to be deleted (only supports EMBEDDING)
+- namespace_name: name of namespace
 - id: embedding's id
 
 ## Authentication API

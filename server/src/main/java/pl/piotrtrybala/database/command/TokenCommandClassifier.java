@@ -71,8 +71,9 @@ public class TokenCommandClassifier implements CommandClassifier {
 
     @Override
     public boolean isDeleteCommand(List<Token> tokens) throws CommandException {
-        return tokens.size() >= 4
+        return tokens.size() >= 6
                 && tokens.getFirst().isKeyword(Keyword.DELETE)
-                && tokens.get(2).isKeyword(Keyword.WHERE);
+                && tokens.get(2).isKeyword(Keyword.FROM)
+                && tokens.get(4).isKeyword(Keyword.WHERE);
     }
 }

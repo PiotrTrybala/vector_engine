@@ -12,7 +12,9 @@ public enum Status {
     NOT_IMPLEMENTED("not_implemented"),
     NOT_IN_SYNC("not_in_sync"),
     NO_DATA("no_data"),
-    NOT_PARSED("not_parsed");
+    NOT_PARSED("not_parsed"),
+    INVALID("invalid"),
+    NOT_DELETED("not_deleted"),;
 
     private final String status;
 

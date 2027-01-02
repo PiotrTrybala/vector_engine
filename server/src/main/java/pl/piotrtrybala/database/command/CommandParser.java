@@ -26,7 +26,8 @@ public class CommandParser implements Parser<Command> {
                 new UpdateCommandParser(),
                 new UseCommandParser(),
                 new PasswordCommandParser(),
-                new QueryCommandParser()
+                new QueryCommandParser(),
+                new DeleteCommandParser()
         );
     }
 

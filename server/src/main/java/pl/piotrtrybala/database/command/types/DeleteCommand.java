@@ -25,15 +25,18 @@ public class DeleteCommand implements Command {
     private static final byte TYPE_FLOAT_ARRAY = 6;
 
     private final DeleteEntityType type;
+    private final String namespaceName;
     private final Expression where;
 
     public DeleteCommand(List<Token> tokens) throws CommandException {
         this.type = DeleteEntityType.valueOf(tokens.get(1).getToken().toUpperCase());
+        this.namespaceName = tokens.get(3).getToken().trim();
         this.where = Expression.parse(CommandUtils.skipUntilKeyword(tokens, Keyword.WHERE));
     }
 
-    public DeleteCommand(DeleteEntityType type, Expression where) {
+    public DeleteCommand(DeleteEntityType type, String namespaceName, Expression where) {
         this.type = type;
+        this.namespaceName = namespaceName;
         this.where = where;
     }
 
@@ -50,6 +53,8 @@ public class DeleteCommand implements Command {
     @Override
     public byte[] serialize() {
         byte[] typeBytes = type.name().getBytes(StandardCharsets.UTF_8);
+        String safeNamespace = namespaceName != null ? namespaceName : "";
+        byte[] namespaceBytes = safeNamespace.getBytes(StandardCharsets.UTF_8);
 
         byte[] whereBytes = null;
         int whereSectionLength = 1;
@@ -60,6 +65,7 @@ public class DeleteCommand implements Command {
 
         int totalLength = Integer.BYTES
                 + (Integer.BYTES + typeBytes.length)
+                + (Integer.BYTES + namespaceBytes.length)
                 + whereSectionLength;
 
         ByteBuffer buffer = ByteBuffer.allocate(totalLength);
@@ -68,6 +74,9 @@ public class DeleteCommand implements Command {
 
         buffer.putInt(typeBytes.length);
         buffer.put(typeBytes);
+
+        buffer.putInt(namespaceBytes.length);
+        buffer.put(namespaceBytes);
 
         if (whereBytes == null) {
             buffer.put((byte) 0);
@@ -87,6 +96,7 @@ public class DeleteCommand implements Command {
         DeleteEntityType parsedType = DeleteEntityType.valueOf(
                 CommandUtils.readString(buffer, "type").trim().toUpperCase()
         );
+        String parsedNamespace = CommandUtils.readString(buffer, "namespaceName");
 
         byte[] whereBytes = readOptionalBytes(buffer, "where");
         Expression parsedWhere = whereBytes != null ? Expression.deserialize(whereBytes) : null;
@@ -97,7 +107,7 @@ public class DeleteCommand implements Command {
             );
         }
 
-        return new DeleteCommand(parsedType, parsedWhere);
+        return new DeleteCommand(parsedType, parsedNamespace, parsedWhere);
     }
 
     private static byte[] readOptionalBytes(ByteBuffer buffer, String fieldName) {
@@ -125,6 +135,10 @@ public class DeleteCommand implements Command {
 
     public DeleteEntityType getType() {
         return type;
+    }
+
+    public String getNamespaceName() {
+        return namespaceName;
     }
 
     public Expression getWhere() {
