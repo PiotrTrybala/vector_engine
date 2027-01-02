@@ -9,7 +9,7 @@ public interface CommandClassifier {
     CommandClassifier instance = null;
 
     static CommandClassifier getInstance() {
-        return new pl.piotrtrybala.database.command.CommandClassifierImpl();
+        return new TokenCommandClassifier();
     }
 
     boolean isHandshakeCommand(List<Token> tokens) throws CommandException;
@@ -22,6 +22,7 @@ public interface CommandClassifier {
     boolean isShowCommand(List<Token> tokens) throws CommandException;
     boolean isUseCommand(List<Token> tokens) throws CommandException;
     boolean isPasswordCommand(List<Token> tokens) throws CommandException;
+    boolean isDeleteCommand(List<Token> tokens) throws CommandException;
 }
 
 //    public static boolean isHandshakeCommand(String command) throws CommandException {

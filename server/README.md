@@ -131,7 +131,7 @@ Selects embedding's data
 
 Required permissions: <u>namespaces.select</u>
 
-        SELECT <METADATA [key, ...] | TEXT> 
+      SELECT <METADATA [key, ...] | TEXT> 
           FROM <collection_name> 
           WHERE vector=<embedding> OR id = [values] 
           LIMIT <value>;
@@ -144,6 +144,17 @@ Parameters:
   - vector: vector to be searched
   - id: select by id
 - value: limiting 
+
+#### Delete
+Deletes entity. Supports only embeddings by id
+
+Required permissions: <u>namespaces.delete</u>
+
+    DELETE EMBEDDING WHERE id = <id>;
+
+Parameters:
+- entityType: what have to be deleted (only supports EMBEDDING)
+- id: embedding's id
 
 ## Authentication API
 

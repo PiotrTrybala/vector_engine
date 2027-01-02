@@ -4,7 +4,7 @@ import org.junit.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.piotrtrybala.database.command.CommandClassifier;
-import pl.piotrtrybala.database.command.CommandClassifierImpl;
+import pl.piotrtrybala.database.command.TokenCommandClassifier;
 import pl.piotrtrybala.database.command.CommandException;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 import pl.piotrtrybala.database.command.tokenizer.Tokenizer;
@@ -18,7 +18,7 @@ public class CommandClassifierTest {
 
 
     private final Tokenizer tokenizer = new Tokenizer();
-    private final CommandClassifier classifier = new CommandClassifierImpl();
+    private final CommandClassifier classifier = new TokenCommandClassifier();
 
     private List<Token> tokens(String command) throws CommandException {
         return tokenizer.tokenize(command);

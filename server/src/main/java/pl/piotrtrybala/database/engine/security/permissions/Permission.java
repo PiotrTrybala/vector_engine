@@ -15,6 +15,7 @@ public enum Permission {
     COLLECTION_UPDATE("namespace.update"),
     COLLECTION_SELECT("namespace.select"),
     COLLECTION_SHOW("namespace.show"),
+    COLLECTION_DELETE("namespace.delete"),
 
     USER_ALL("user.*"),
     USER_CREATE("user.create"),

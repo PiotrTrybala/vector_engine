@@ -176,7 +176,7 @@ public class SQLEmbeddingStore implements EmbeddingStore {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new RepositoryException("failed to update embedding", e);
+            throw new RepositoryException("failed to update embedding: " + e.getMessage());
         }
     }
 }

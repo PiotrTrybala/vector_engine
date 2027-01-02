@@ -3,10 +3,9 @@ package pl.piotrtrybala.database.command;
 import pl.piotrtrybala.database.command.enums.Keyword;
 import pl.piotrtrybala.database.command.tokenizer.Token;
 
-import java.security.Key;
 import java.util.List;
 
-public class CommandClassifierImpl implements CommandClassifier {
+public class TokenCommandClassifier implements CommandClassifier {
     @Override
     public boolean isHandshakeCommand(List<Token> tokens) throws CommandException {
         return tokens.size() == 1 && tokens.getFirst().isKeyword(Keyword.HANDSHAKE);
@@ -68,5 +67,12 @@ public class CommandClassifierImpl implements CommandClassifier {
     public boolean isPasswordCommand(List<Token> tokens) throws CommandException {
         return tokens.size() == 2
                 && tokens.getFirst().isKeyword(Keyword.PASSWORD);
+    }
+
+    @Override
+    public boolean isDeleteCommand(List<Token> tokens) throws CommandException {
+        return tokens.size() >= 4
+                && tokens.getFirst().isKeyword(Keyword.DELETE)
+                && tokens.get(2).isKeyword(Keyword.WHERE);
     }
 }

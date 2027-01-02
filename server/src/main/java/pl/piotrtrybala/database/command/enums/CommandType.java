@@ -10,5 +10,6 @@ public enum CommandType {
     UPDATE,
     SHOW,
     PASSWORD,
-    QUERY
+    QUERY,
+    DELETE
 }

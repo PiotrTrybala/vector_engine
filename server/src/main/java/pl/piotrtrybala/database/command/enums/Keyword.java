@@ -32,7 +32,8 @@ public enum Keyword {
     FROM("FROM"),
     SHOW("SHOW"),
     PASSWORD("PASSWORD"),
-    OFFSET("OFFSET"),;
+    OFFSET("OFFSET"),
+    DELETE("DELETE"),;
 
     private final String keyword;
 
